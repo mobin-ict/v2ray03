@@ -1,4 +1,6 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مرکز مدیریت Mobin VPN | پنل حرفه‌ای</title><style>
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mobin VPN | مرکز کنترل حرفه‌ای</title>
+<meta name="description" content="پنل مدیریت خصوصی Mobin VPN برای مدیریت سرورها، کلیدها و اشتراک‌ها">
+<meta name="theme-color" content="#080d17"><style>
 :root{--a:#8b5cf6;--b:#06b6d4;--line:#ffffff1f;--muted:#a79fc4;--ok:#22c55e;--warn:#f59e0b;--bad:#f43f5e}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:#0b0816;color:#f4f1ff;font-family:Vazirmatn,system-ui,Tahoma;padding:18px 14px 110px}
@@ -247,8 +249,106 @@ button:focus-visible,[data-jump]:focus-visible{outline:2px solid var(--mv-cyan);
 @media(prefers-reduced-motion:reduce){.mobin-hero,.mobin-quick{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="mobin-control-center-v2">
+:root{--v2-bg:#080d17;--v2-panel:#101b2b;--v2-panel2:#142238;--v2-stroke:rgba(151,180,218,.14);--v2-text:#edf5ff;--v2-muted:#8fa4c0;--v2-cyan:#5ee3df;--v2-purple:#9487ff;--v2-green:#4ce0aa;--v2-amber:#ffc978;--v2-shadow:0 18px 48px #0004}
+html,body{background-color:var(--v2-bg)}
+body{padding:22px 24px 42px 24px!important;color:var(--v2-text);background:radial-gradient(ellipse at 82% 0%,#314b7925,transparent 36%),radial-gradient(ellipse at 10% 90%,#20c6c01a,transparent 34%),#080d17!important}
+main{max-width:1450px!important;margin:0 0 0 auto!important;padding:0 0 0 0!important}
+header{margin-right:258px!important;min-height:76px!important;border-radius:19px!important;background:linear-gradient(110deg,#132238f5,#0e1929f5)!important;border-color:var(--v2-stroke)!important;box-shadow:var(--v2-shadow)!important}
+#sessionHint{margin-right:275px!important;color:var(--v2-muted)!important;font-size:10px!important}
+#appSidebar{position:fixed;z-index:12;right:18px;top:18px;bottom:18px;width:230px;padding:18px 13px;border:1px solid var(--v2-stroke);border-radius:23px;background:linear-gradient(165deg,#111f32f5,#0c1625f7);box-shadow:0 20px 60px #0006;display:flex;flex-direction:column;backdrop-filter:blur(18px)}
+.side-brand{display:flex;align-items:center;gap:11px;padding:7px 7px 20px;border-bottom:1px solid var(--v2-stroke)}
+.side-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(140deg,#56e1dc,#817aff);color:#071522;font-weight:1000;letter-spacing:-1px;box-shadow:0 8px 24px #5ce1df28}
+.side-brand b{display:block;font-size:13px;letter-spacing:.2px}.side-brand small{display:block;margin-top:4px;font-size:8px;letter-spacing:1.5px;color:var(--v2-muted)}
+.side-caption{font-size:9px;color:#657c99;padding:18px 10px 8px;font-weight:900;letter-spacing:1px}
+#nav{position:static!important;inset:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;display:flex;flex-direction:column!important;gap:4px!important;background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible!important}
+#nav button{width:100%;min-height:43px;display:flex;align-items:center;gap:11px;text-align:right;padding:9px 11px!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:#9aacc4!important;font-size:11px!important;font-weight:800;transition:background .2s,border-color .2s,color .2s;white-space:normal!important}
+#nav button:hover{background:#ffffff08!important;color:#eaf5ff!important}
+#nav button.sel{background:linear-gradient(100deg,#1b4050,#252b4b)!important;border-color:#69dfe52a!important;color:#f4ffff!important;box-shadow:inset -3px 0 var(--v2-cyan)!important}
+#nav .ni{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#ffffff0b;color:var(--v2-cyan);font-size:16px;flex:none}
+#nav .nt{flex:1}.nav-arrow{opacity:.45;font-size:18px}
+.nav-group-label{padding:17px 10px 5px;color:#647b98;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.side-footer{margin-top:auto;padding:13px 8px 5px;border-top:1px solid var(--v2-stroke);display:flex;align-items:center;gap:7px;color:#9aacc4;font-size:9px}
+.side-footer small{margin-right:auto;color:#617894;font-size:8px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ce0aa;box-shadow:0 0 12px #4ce0aa88;display:inline-block;flex:none}
+#mobinOverview{display:none!important}
+section[data-v]{margin-right:258px!important;animation:mvFade .25s ease both}
+section[data-v] .panel,.stat,.kc{border-color:var(--v2-stroke)!important;box-shadow:0 10px 32px #0002}
+#dashboardView{display:block}
+#dashboardView[hidden]{display:none!important}
+.dash-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 26px!important;margin-bottom:13px!important;background:radial-gradient(circle at 90% 15%,#5ee3df18,transparent 34%),linear-gradient(110deg,#152b40,#121d34)!important}
+.dash-kicker{font-size:8px;letter-spacing:1.8px;color:var(--v2-cyan);font-weight:900}
+.dash-welcome h2{margin:8px 0;font-size:23px}.dash-welcome p{margin:0;color:var(--v2-muted);font-size:11px;line-height:2}
+.dash-date{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--v2-stroke);border-radius:30px;background:#07132166;color:#a8bdd4;font-size:9px;white-space:nowrap}
+.dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:13px}
+.dash-stat{min-width:0;text-align:right;padding:16px;border-radius:17px;border:1px solid var(--v2-stroke);background:linear-gradient(145deg,#14243a,#0f1a2b);display:flex;flex-direction:column;align-items:flex-start;gap:8px;transition:transform .2s,border-color .2s}
+.dash-stat:hover{transform:translateY(-3px);border-color:#5ee3df55}
+.ds-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px}.ds-icon.cyan{background:#5ee3df16;color:var(--v2-cyan)}.ds-icon.violet{background:#9487ff18;color:var(--v2-purple)}.ds-icon.green{background:#4ce0aa18;color:var(--v2-green)}.ds-icon.amber{background:#ffc97818;color:var(--v2-amber)}
+.ds-label{font-size:10px;color:var(--v2-muted)}.dash-stat>b{font-size:20px;color:#f0f7ff}.dash-stat>small{font-size:9px;color:#7790ad}.dash-stat>small i{font-style:normal;color:var(--v2-cyan)}
+.dash-columns{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+.dash-panel{padding:18px!important;min-width:0}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.panel-heading h3{font-size:14px;margin:6px 0 0}.panel-chip{padding:6px 9px;border-radius:20px;background:#ffffff08;border:1px solid var(--v2-stroke);color:#8fa4c0;font-size:8px}
+.quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.quick-actions button{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:right;padding:12px;border-radius:13px;background:#0b1727;border:1px solid var(--v2-stroke)}
+.quick-actions button>span{grid-row:1/3;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#5ee3df14;color:var(--v2-cyan);font-size:18px}
+.quick-actions button b{font-size:10px}.quick-actions button small{font-size:8px;color:var(--v2-muted);margin-top:4px}
+.system-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff0c}.system-row:last-child{border:0}
+.system-icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#ffffff09;color:var(--v2-cyan)}
+.system-row>div{flex:1;min-width:0}.system-row b{display:block;font-size:10px}.system-row small{display:block;color:var(--v2-muted);font-size:8px;margin-top:4px}
+.system-row strong{font-size:8px;color:var(--v2-amber);font-weight:700}.system-row strong.status-safe{color:var(--v2-green)}
+.dash-note{display:flex;gap:12px;align-items:flex-start;margin-top:12px!important;padding:14px 17px!important;border-color:#ffc97828!important;background:#ffc97808!important}
+.note-symbol{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#ffc97818;color:var(--v2-amber);flex:none}
+.dash-note b{font-size:10px;color:#ffdaa0}.dash-note p{font-size:9px;line-height:2;color:#a7b7ca;margin:4px 0 0}
+#logout{border-color:#ff668933!important;color:#ff9ab0!important;background:#ff66890b!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--v2-cyan)!important;outline-offset:2px}
+@keyframes mvFade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){
+ body{padding:12px 12px 88px!important}
+ #appSidebar{top:auto;bottom:10px;left:10px;right:10px;width:auto;height:auto;padding:7px 8px;border-radius:17px}
+ .side-brand,.side-caption,.nav-group-label,.side-footer{display:none}
+ #nav{flex-direction:row!important;overflow-x:auto!important;gap:4px!important;scrollbar-width:none}
+ #nav button{min-width:58px;min-height:52px;flex:1;flex-direction:column;justify-content:center;gap:3px;padding:5px 3px!important;font-size:8px!important}
+ #nav .ni{width:23px;height:23px;font-size:14px}.nav-arrow{display:none}
+ header{margin:0 0 14px!important;padding:12px!important}
+ #sessionHint{margin:0 4px 12px!important}
+ section[data-v]{margin:0!important}
+ .dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dash-columns{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ .dash-welcome{padding:17px!important;align-items:flex-start}
+ .dash-welcome h2{font-size:18px}.dash-welcome p{font-size:9px}
+ .dash-date{font-size:0;padding:9px}.dash-date .live-dot{margin:0}
+ .dash-stat{padding:12px}.dash-stat>b{font-size:17px}
+ .quick-actions{grid-template-columns:1fr}
+ header h1{font-size:14px!important}
+ #net{font-size:8px!important;padding:7px 9px!important}
+}
+@media(prefers-reduced-motion:reduce){#appSidebar *,#dashboardView *{animation:none!important;transition:none!important}}
+</style>
+
+<style id="mobin-ads-studio">
+#nav [data-n=ads].sel{background:linear-gradient(110deg,#f59e0b,#f97316)}.ads-head{display:flex;justify-content:space-between;align-items:center;padding:24px;margin:8px 0 15px;border:1px solid #f6ad5540;border-radius:22px;background:radial-gradient(circle at 90% 10%,#f59e0b25,transparent 35%),linear-gradient(120deg,#17243a,#111a2a)}.ads-kicker{font-size:9px;letter-spacing:2px;color:#f7bc70;font-weight:900}.ads-head h2{margin:8px 0;font-size:22px}.ads-head p{margin:0;color:#9fb1c9;font-size:11px;line-height:1.9}.ads-head-icon{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:30px;color:#ffd28a;background:#f59e0b20}.ads-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}.ads-stats>div{padding:14px 16px;border:1px solid #ffffff14;border-radius:16px;background:linear-gradient(145deg,#17263a,#101a2b)}.ads-stats small{display:block;color:#91a5bf;font-size:10px}.ads-stats b{display:block;font-size:22px;margin-top:5px;color:#f6c77e}.ads-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(270px,.85fr);gap:13px;align-items:start}.ads-editor,.ads-preview-panel,.ads-tips,.ads-list-panel{padding:18px!important;border:1px solid #ffffff17!important;background:linear-gradient(145deg,#142238,#0e1929)!important;border-radius:20px!important}.ads-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.ads-section-title b{display:block;font-size:13px}.ads-section-title small{display:block;color:#8fa4bf;font-size:10px;margin-top:5px}.ads-step,.ads-live{font-size:8px;color:#f6c77e;border:1px solid #f6c77e45;border-radius:20px;padding:7px 9px;white-space:nowrap}.ads-editor label{display:block;margin:11px 0;color:#c8d5e6;font-size:10px;font-weight:700}.ads-editor input:not([type=checkbox]),.ads-editor textarea,.ads-editor select,.ads-list-tools input{display:block;width:100%;margin-top:6px;padding:11px 12px;color:#eef5ff;background:#091525;border:1px solid #ffffff1b;border-radius:11px;outline:none;font:inherit;font-size:11px;min-height:41px}.ads-editor textarea{resize:vertical;line-height:1.8}.ads-editor input:focus,.ads-editor textarea:focus,.ads-editor select:focus{border-color:#f6b85d;box-shadow:0 0 0 3px #f6b85d17}.ads-two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ads-editor .ads-check{display:flex;align-items:center;gap:7px}.ads-check input{accent-color:#f59e0b}.ads-actions{display:flex;gap:8px;margin-top:16px}.ads-actions button,.ads-list-tools button,.ads-import{border:0;border-radius:11px;padding:11px 15px;font-weight:800;font-size:10px;cursor:pointer}.ads-save{background:linear-gradient(110deg,#f59e0b,#f97316);color:#211306;flex:1}.ads-ghost,.ads-list-tools button,.ads-import{background:#26374e;color:#dce8f8}.ads-local-note{font-size:9px;color:#e9b96d;line-height:1.9;margin:12px 0 0}.ads-side{display:grid;gap:12px}.ad-device{max-width:320px;margin:10px auto;padding:9px 9px 13px;border:5px solid #35445a;border-radius:27px;background:#080e18;box-shadow:0 15px 40px #0006}.ad-device-top{display:flex;justify-content:space-between;font-size:8px;color:#a9b8cc;padding:2px 5px 9px}.ad-appbar{display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid #ffffff14;font-size:10px}.ad-app-logo{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#4fd1d9,#7b6bff);font-weight:900}.ad-appbar small{margin-inline-start:auto;color:#8195ad;font-size:8px}.ad-preview{min-height:205px;padding:12px 7px;display:flex;align-items:center;justify-content:center}.ad-preview-empty{display:grid;gap:9px;text-align:center;color:#f5c477;font-size:23px}.ad-preview-empty b{font-size:12px;color:#eaf1fb}.ad-preview-empty small{font-size:9px;color:#8296b0;max-width:190px;line-height:1.8}.ad-card-preview{width:100%;overflow:hidden;border:1px solid #ffffff1a;border-radius:13px;background:#14243a}.ad-card-preview img,.ad-card-preview video{width:100%;max-height:185px;object-fit:cover;display:block;background:#07101c}.ad-card-preview .ad-copy{padding:11px}.ad-card-preview h4{margin:0 0 6px;font-size:12px}.ad-card-preview p{margin:0 0 4px;color:#9db0c8;font-size:10px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.ad-card-preview a{display:inline-block;margin-top:9px;padding:8px 12px;border-radius:9px;background:#f59e0b;color:#241708;text-decoration:none;font-size:10px;font-weight:900}.ad-device-bottom{display:flex;justify-content:center;padding-top:6px}.ad-device-bottom i{width:72px;height:4px;border-radius:9px;background:#59687a}.ads-preview-hint{text-align:center;color:#8296ae;font-size:9px;margin-top:10px}.ads-tips>b{font-size:12px}.ads-tips p{font-size:10px;color:#f6c77e;margin:14px 0 0}.ads-tips small{display:block;color:#8fa4bf;font-size:9px;margin:4px 0 0 20px}.ads-list-panel{margin-top:13px}.ads-list-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.ads-list-tools input{width:145px;margin:0}.ads-list-tools button,.ads-import{padding:9px 11px;font-size:9px}.ads-import{position:relative;overflow:hidden}.ads-import input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.ad-list{display:grid;gap:8px}.ad-row{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #ffffff14;border-radius:13px;background:#0b1727}.ad-thumb{width:55px;height:46px;flex:none;border-radius:9px;display:grid;place-items:center;overflow:hidden;background:#24354b;color:#f6c77e}.ad-thumb img{width:100%;height:100%;object-fit:cover}.ad-row-main{flex:1;min-width:0}.ad-row-main b{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ad-row-main small{display:block;color:#8fa4bf;font-size:9px;margin-top:5px}.ad-row-actions{display:flex;gap:5px;flex-wrap:wrap}.ad-row-actions button{border:1px solid #ffffff1c;border-radius:8px;background:#1a2b41;color:#dce8f8;padding:7px 8px;font-size:9px;cursor:pointer}.ad-row-actions .ad-danger{color:#ff879e}.ad-pill{font-size:8px;padding:3px 6px;border-radius:18px;background:#26364b;color:#b9c8da}.ad-pill.active{background:#124b3b;color:#77e8b8}.ad-empty{text-align:center;padding:26px;color:#8398b3;font-size:11px}@media(max-width:850px){.ads-layout{grid-template-columns:1fr}.ads-side{grid-template-columns:1fr 1fr}.ads-preview-panel{grid-row:span 2}}@media(max-width:560px){.ads-head{padding:17px}.ads-head h2{font-size:18px}.ads-head-icon{width:48px;height:48px}.ads-stats{grid-template-columns:1fr 1fr}.ads-two{grid-template-columns:1fr}.ads-side{grid-template-columns:1fr}.ads-preview-panel{grid-row:auto}.ads-section-title{align-items:flex-start;flex-direction:column}.ads-list-tools{width:100%}.ads-list-tools input{flex:1;min-width:110px}.ad-row{align-items:flex-start;flex-wrap:wrap}.ad-row-actions{width:100%;padding-right:66px}}
+</style>
+
+<style id="mobin-v3-upgrades">
+body{padding-bottom:28px!important}main{padding-bottom:24px!important}
+.menu-toggle{display:none;order:-1;min-width:42px;width:42px;height:42px;padding:0;border-radius:13px;background:#13263a;color:#7ce7e4;border:1px solid #5ce1e633;font-size:20px}
+.server-mode-note,.media-upload-box,.telemetry-panel{border:1px solid var(--line);background:linear-gradient(135deg,#13253a,#101a2b);border-radius:16px;padding:14px;margin:12px 0}
+.server-mode-note b,.media-upload-box>b{display:block;color:#dffcff}.server-mode-note span{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.media-upload-box label{display:block}.media-upload-box input[type=file]{padding:10px;border:1px dashed #5ce1e655;background:#0a1424}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.section-head b{display:block}.section-head small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.telemetry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.telemetry-grid>div{padding:14px;border-radius:14px;background:#ffffff08;border:1px solid var(--line)}.telemetry-grid small{display:block;color:var(--muted);font-size:10px}.telemetry-grid b{display:block;font-size:24px;margin-top:7px}
+.server-live-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.server-live-item{padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff08}.server-live-item b{display:block}.server-live-item small{color:var(--muted)}.live-state{display:inline-flex;gap:6px;align-items:center;font-size:10px;color:#48e3ae;margin-top:7px}.live-state.off{color:#ff718b}
+.ad-row .ad-row-main small{display:block}.ad-metrics{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:5px}
+#appSidebar{transition:transform .25s ease}
+@media(max-width:760px){body{padding:12px 11px 25px!important}main{padding-right:0!important;padding-bottom:20px!important}#appSidebar{right:10px;top:10px;bottom:10px;width:min(285px,86vw);transform:translateX(calc(100% + 20px));z-index:30}body.menu-open #appSidebar{transform:translateX(0)}.menu-toggle{display:block}header{gap:9px}#nav{position:static!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;width:100%!important;max-width:none!important;display:flex!important;flex-direction:column!important;overflow:visible!important}.telemetry-grid{grid-template-columns:1fr 1fr}body.menu-open:after{content:"";position:fixed;inset:0;background:#0009;z-index:25}}
+@media(max-width:430px){.telemetry-grid b{font-size:20px}.section-head{align-items:flex-start}}
+</style>
 </head><body><main>
-<header><div class="logo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><div><h1>مدیریت کلید</h1><small>PRIVATE KEY MANAGEMENT • MOBIN VPN</small></div><button id="logout" type="button" title="پاک‌کردن نشست مدیریتی">خروج امن</button><span id="net">سرور وصل نیست</span></header>
+<header>
+<button type="button" id="menuToggle" class="menu-toggle" aria-label="باز کردن منو">☰</button><div class="logo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><div><h1>مدیریت کلید</h1><small>PRIVATE KEY MANAGEMENT • MOBIN VPN</small></div><button id="logout" type="button" title="پاک‌کردن نشست مدیریتی">خروج امن</button><span id="net">سرور وصل نیست</span></header>
 <div id="sessionHint" style="margin:-10px 4px 14px">پنل خصوصی Mobin · توکن مدیریت فقط در نشست فعلی مرورگر نگهداری می‌شود.</div>
 
 <section id="mobinOverview" aria-label="نمای کلی پنل">
@@ -273,6 +373,39 @@ button:focus-visible,[data-jump]:focus-visible{outline:2px solid var(--mv-cyan);
   </div>
   <div class="mobin-info-strip"><span class="mobin-info-dot"></span><div><b>راهنمای امنیت</b><small>رمز ADMIN را فقط داخل پنل وارد کن؛ آن را در GitHub یا فایل HTML قرار نده.</small></div></div>
 </section>
+
+<section data-v="dashboard" id="dashboardView">
+  <div class="dash-welcome panel">
+    <div><span class="dash-kicker">MOBIN VPN / OVERVIEW</span><h2>داشبورد مدیریت</h2><p>نمای کلی سرویس‌ها و دسترسی سریع به ابزارهای اصلی.</p></div>
+    <div class="dash-date"><span class="live-dot"></span> پنل آماده مدیریت</div>
+  </div>
+  <div class="dash-stats">
+    <button class="dash-stat" type="button" data-jump="keys"><span class="ds-icon cyan">▤</span><span class="ds-label">کلیدهای ثبت‌شده</span><b id="dashKeys">—</b><small>رفتن به مدیریت کلیدها <i>←</i></small></button>
+    <button class="dash-stat" type="button" data-jump="svlist"><span class="ds-icon violet">⌁</span><span class="ds-label">مدیریت سرورها</span><b>سرورها</b><small>مشاهده و انتشار <i>←</i></small></button>
+    <button class="dash-stat" type="button" data-jump="make"><span class="ds-icon green">＋</span><span class="ds-label">ایجاد دسترسی</span><b>کلید جدید</b><small>ساخت کلید یا اشتراک <i>←</i></small></button>
+    <button class="dash-stat" type="button" data-jump="server"><span class="ds-icon amber">◈</span><span class="ds-label">وضعیت اتصال</span><b id="dashConnection">بررسی نشده</b><small>تنظیمات اتصال Worker <i>←</i></small></button>
+  </div>
+  <div class="dash-columns">
+    <div class="panel dash-panel">
+      <div class="panel-heading"><div><span class="dash-kicker">QUICK ACCESS</span><h3>دسترسی سریع</h3></div><span class="panel-chip">میانبرها</span></div>
+      <div class="quick-actions">
+        <button type="button" data-jump="svlist"><span>⌁</span><b>افزودن سرور</b><small>ثبت و انتشار سرور جدید</small></button>
+        <button type="button" data-jump="make"><span>＋</span><b>ساخت کلید</b><small>ایجاد کلید یا اشتراک جدید</small></button>
+        <button type="button" data-jump="keys"><span>▤</span><b>فهرست کلیدها</b><small>جستجو، بررسی و مدیریت</small></button>
+        <button type="button" data-jump="panel"><span>▦</span><b>پنل پاسارگاد</b><small>مدیریت اشتراک‌ها</small></button>
+      </div>
+    </div>
+    <div class="panel dash-panel">
+      <div class="panel-heading"><div><span class="dash-kicker">SYSTEM CHECK</span><h3>وضعیت سیستم</h3></div><span class="panel-chip">وضعیت</span></div>
+      <div class="system-row"><span class="system-icon">◉</span><div><b>اتصال به Worker</b><small>ارتباط پنل با سرویس مرکزی</small></div><strong id="dashWorkerStatus">در انتظار اتصال</strong></div>
+      <div class="system-row"><span class="system-icon">▣</span><div><b>ذخیره‌سازی نشست</b><small>اطلاعات حساس در نشست مرورگر</small></div><strong class="status-safe">محافظت‌شده</strong></div>
+      <div class="system-row"><span class="system-icon">↻</span><div><b>همگام‌سازی سرورها</b><small>انتشار تغییرات برای برنامه</small></div><strong>از بخش سرورها</strong></div>
+    </div>
+  </div>
+  <div class="panel dash-note"><span class="note-symbol">✦</span><div><b>یادآوری امنیتی</b><p>رمز مدیریتی Worker را در فایل عمومی یا مخزن Git قرار نده. برای اتصال، فقط از بخش «اتصال Worker» استفاده کن.</p></div></div>
+
+<div class="panel telemetry-panel"><div class="section-head"><div><b>آمار واقعی برنامه</b><small>داده‌ها از گزارش نصب و heartbeat خود برنامه محاسبه می‌شوند.</small></div><button type="button" id="statsReload">بروزرسانی</button></div><div class="telemetry-grid"><div><small>نصب‌های ثبت‌شده</small><b id="statInstalls">—</b></div><div><small>فعال در ۲۴ ساعت</small><b id="statActive">—</b></div><div><small>آنلاین در ۵ دقیقه اخیر</small><b id="statLive">—</b></div><div><small>بازدید تبلیغات</small><b id="statImpressions">—</b></div></div><p class="note" id="statsNote">منتظر اتصال به Worker…</p></div>
+<div class="panel telemetry-panel"><div class="section-head"><div><b>نمایش زنده سرورها</b><small>وضعیت ثبت‌شدن، انتشار و آخرین گزارش برنامه</small></div><button type="button" id="serverStatusReload">بررسی دوباره</button></div><div id="serverLiveList" class="server-live-list"><p class="note">برای دریافت وضعیت، ابتدا Worker را متصل کن.</p></div><p class="note">توجه: سبز بودن اینجا به معنی پاسخ‌گویی API و فعال بودن سرور در پنل است، نه تضمین اتصال تونل VPN. سنجش واقعی تونل باید از داخل APK گزارش شود.</p></div></section>
 
 <section data-v="make">
  <div class="panel"><div class="seg" id="kind"><button class="sel" data-k="short">کلید کوتاه (با سرور)</button><button data-k="long">کلید بلند (بدون سرور)</button></div>
@@ -303,19 +436,19 @@ button:focus-visible,[data-jump]:focus-visible{outline:2px solid var(--mv-cyan);
 
 <section data-v="rec" hidden><div class="panel"><p class="note">فقط برای کلیدهای بلند (C3 و S3).</p><textarea id="chk" placeholder="کلید را اینجا بگذارید"></textarea><p id="res"></p><div id="out" class="code long" hidden></div><div class="acts" style="margin-top:10px"><button id="cp" hidden>کپی متن اصلی</button><button id="add" hidden>افزودن به فهرست</button></div></div></section>
 
-<section data-v="server" hidden><div class="panel"><label>آدرس سرور (Worker)<input id="url" dir="ltr" placeholder="https://name.account.workers.dev"></label><label>رمز پنل (ADMIN)<input id="token" type="password" dir="ltr"></label><label>آدرس صفحه لینک (اختیاری، فایل index.html)<input dir="ltr" placeholder="https://name.github.io/k/" onchange="localStorage.setItem('mobin-linkpage',this.value.trim())" id="linkPage"></label><script>document.getElementById('linkPage').value=localStorage.getItem('mobin-linkpage')||''</script><button class="go" id="connect">ذخیره و اتصال</button>
+<section data-v="server" hidden><div class="panel"><label>آدرس سرور (Worker)<input id="url" dir="ltr" placeholder="https://name.account.workers.dev"></label><label>رمز پنل (ADMIN)<input id="token" type="password" dir="ltr"></label><label>آدرس صفحه لینک (اختیاری، فایل index.html)<input dir="ltr" placeholder="https://name.github.io/k/" onchange="localStorage.setItem('mobin-linkpage',this.value.trim())" id="linkPage"></label><script>const MBS={getItem:k=>{try{return localStorage.getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},removeItem:k=>{try{localStorage.removeItem(k)}catch(e){}}};window.mbFetch=async function(url,opts={},tries=3){let last;for(let i=0;i<tries;i++){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),15000);try{const r=await fetch(url,{...opts,signal:ac.signal,cache:'no-store'});clearTimeout(t);if(r.status>=500&&i<tries-1){await new Promise(z=>setTimeout(z,800*(i+1)));continue}return r}catch(e){clearTimeout(t);last=e;if(i<tries-1)await new Promise(z=>setTimeout(z,800*(i+1)))}}throw last||new Error('network')};window.addEventListener('online',()=>{try{stats();servers()}catch(e){}});document.getElementById('linkPage').value=localStorage.getItem('mobin-linkpage')||''</script><button class="go" id="connect">ذخیره و اتصال</button>
  <p class="note">راه‌اندازی، یک بار: در حساب Cloudflare یک Worker بسازید و متن فایل mobin-key-server.js را در آن بگذارید. یک KV namespace بسازید و با نام KEYS به Worker وصل کنید. یک Secret با نام ADMIN بسازید؛ مقدارش رمز همین پنل است (بلند و تصادفی انتخاب کنید). بعد آدرس Worker و رمز را این بالا وارد کنید.</p></div></section>
 <section data-v="svlist" hidden><div class="panel">
   <div id="svConn" class="kc" style="display:grid;gap:8px;padding:12px;margin-bottom:12px" hidden><b>⚠️ هنوز به سرور وصل نیستی</b><p class="note">برای افزودن سرور، همین‌جا آدرس Worker و رمز پنل (ADMIN) را وارد کن و «اتصال» را بزن.</p><label>آدرس سرور (Worker)<input id="svUrl" dir="ltr" placeholder="https://name.account.workers.dev"></label><label>رمز پنل<input id="svTok" type="password" dir="ltr"></label><button class="go" id="svLink">اتصال</button></div>
   <b>سرورهای ذخیره‌شده</b>
-  <p class="note">این‌ها فقط پیش‌نویس‌اند؛ هر کدام را در تب «ساخت» انتخاب کن تا فرم خودش پر شود.</p>
-  <p class="note">سروری که «رایگان و برای همه» باشد، بدون نیاز به کلید، خودکار روی هر گوشی‌ای که برنامه را دارد ظاهر می‌شود (بعد از نصب نسخهٔ جدید اپ).</p>
+  <p class="note">کشور را انتخاب کن، سپس نام انگلیسی و کانفیگ سرور را ثبت کن. وضعیت انتشار و پاسخ سرویس در همین بخش دیده می‌شود.</p>
+  <p class="note">سرورهای منتشرشده برای برنامه قابل دریافت‌اند؛ وضعیت آنلاین واقعی VPN فقط با گزارش اتصال از خود برنامه قابل تأیید است.</p>
   <div id="svList"></div>
-  <div class="seg" id="svType"><button class="sel" data-t="config">کانفیگ</button><button data-t="sub">اشتراک</button></div>
+  <div class="server-mode-note"><b>نوع داده: کانفیگ</b><span>این بخش فقط کانفیگ‌های سرور را مدیریت می‌کند؛ اشتراک از این قسمت حذف شده است.</span></div>
   <div class="note" style="padding:10px;border:1px solid var(--line);border-radius:12px">سرورهای این بخش پس از انتشار، به‌صورت خودکار در برنامه دریافت می‌شوند؛ برای این کار لازم نیست کاربر داخل اپ دکمهٔ به‌روزرسانی بزند.</div>
   <label style="display:flex;align-items:center;gap:8px;flex-direction:row-reverse;justify-content:flex-end"><input type="checkbox" id="svPub" checked> انتشار در برنامه برای همه</label>
-  <label>کشور سرور<select id="svCountry"><option value="de">🇩🇪 آلمان</option><option value="nl">🇳🇱 هلند</option><option value="tr">🇹🇷 ترکیه</option><option value="fi">🇫🇮 فنلاند</option><option value="fr">🇫🇷 فرانسه</option><option value="gb">🇬🇧 بریتانیا</option><option value="us">🇺🇸 آمریکا</option><option value="ca">🇨🇦 کانادا</option><option value="ru">🇷🇺 روسیه</option><option value="ir">🇮🇷 ایران</option><option value="ae">🇦🇪 امارات</option><option value="sg">🇸🇬 سنگاپور</option><option value="jp">🇯🇵 ژاپن</option><option value="other">🌐 سایر</option></select></label>
-  <label>نام نمایشی سرور<input id="svName" maxlength="40" placeholder="مثلاً: آلمان ۱"></label>
+  <label>کشور سرور<select id="svCountry"><option value="de">🇩🇪 Germany</option><option value="nl">🇳🇱 Netherlands</option><option value="tr">🇹🇷 Türkiye</option><option value="fi">🇫🇮 Finland</option><option value="fr">🇫🇷 France</option><option value="gb">🇬🇧 United Kingdom</option><option value="us">🇺🇸 United States</option><option value="ca">🇨🇦 Canada</option><option value="ru">🇷🇺 Russia</option><option value="ir">🇮🇷 Iran</option><option value="ae">🇦🇪 United Arab Emirates</option><option value="sg">🇸🇬 Singapore</option><option value="jp">🇯🇵 Japan</option><option value="other">🌐 Other</option></select></label>
+  <label>نام نمایشی سرور<input id="svName" maxlength="40" placeholder="مثلاً Germany • Frankfurt 01"></label>
   <label>کانفیگ اتصال (هر خط یک کانفیگ)<textarea id="svBody" placeholder="vless://... یا vmess://... یا trojan://..."></textarea></label>
   <button class="go" id="svGo">افزودن و انتشار در برنامه</button>
   <button type="button" id="svPublishAll" class="go" style="background:linear-gradient(100deg,#0f9f73,#16a34a)">اعمال تغییرات و انتشار در برنامه</button>
@@ -326,8 +459,48 @@ button:focus-visible,[data-jump]:focus-visible{outline:2px solid var(--mv-cyan);
 <div id="pgEnc" style="display:grid;gap:8px" hidden><textarea id="pgKey" dir="ltr" readonly></textarea><button type="button" onclick="copy(document.getElementById('pgKey').value)">کپی کلید رمزشده</button></div>
 <button type="button" class="del" style="color:#ef4444;border:1px solid #ef4444" onclick="twice(event,()=>{localStorage.removeItem('mobin-pg');location.reload()})">🗑 حذف کامل پنل از این ابزار</button>
 <div id="pgStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center"></div><input id="pgQ" placeholder="جستجوی کاربر"><select id="pgF"><option value="">همه</option><option value="active">فعال</option><option value="disabled">غیرفعال</option><option value="limited">حجم تمام</option><option value="expired">منقضی</option></select><div id="pgList" style="display:grid;gap:6px"></div></div></section>
+
+<section data-v="ads" hidden id="adsView">
+ <div class="ads-head"><div><span class="ads-kicker">MOBIN VPN / CAMPAIGN STUDIO</span><h2>مدیریت تبلیغات برنامه</h2><p>ساخت و مدیریت تبلیغات تصویری، ویدیویی، متنی و ترکیبی با پیش‌نمایش زنده.</p></div><div class="ads-head-icon">✦</div></div>
+ <div class="ads-stats"><div><small>کل کمپین‌ها</small><b id="adTotal">۰</b></div><div><small>فعال</small><b id="adActive">۰</b></div><div><small>پیش‌نویس</small><b id="adDraft">۰</b></div><div><small>مجموع بازدید</small><b id="adViews">—</b></div></div>
+ <div class="ads-layout"><div class="panel ads-editor">
+  <div class="ads-section-title"><div><b>＋ ساخت / ویرایش تبلیغ</b><small>محتوا را وارد کن و قبل از ذخیره ببین.</small></div><span class="ads-step">AD STUDIO</span></div><input type="hidden" id="adEditId">
+  <label>عنوان داخلی کمپین<input id="adName" maxlength="70" placeholder="مثلاً معرفی نسخه جدید"></label>
+  <div class="ads-two"><label>نوع تبلیغ<select id="adType"><option value="image">تصویری</option><option value="video">ویدیویی</option><option value="text">متنی</option><option value="mixed">ترکیبی</option></select></label><label>وضعیت<select id="adStatus"><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="paused">متوقف</option></select></label></div>
+  <div class="ads-two"><label>جایگاه نمایش<select id="adPlacement"><option value="home">صفحه اصلی</option><option value="servers">فهرست سرورها</option><option value="connect">صفحه اتصال</option><option value="keys">صفحه کلیدها</option><option value="popup">پنجره تمام‌صفحه</option><option value="banner">نوار پایین</option></select></label><label>مخاطب هدف<select id="adAudience"><option value="all">همه کاربران</option><option value="new">کاربران جدید</option><option value="returning">کاربران فعلی</option><option value="premium">کاربران ویژه</option></select></label></div>
+  <label>متن اصلی<textarea id="adText" rows="3" maxlength="500" placeholder="متن تبلیغ..."></textarea></label><label>توضیحات کوتاه<input id="adSubtitle" maxlength="140" placeholder="توضیح تکمیلی"></label>
+  <div class="media-upload-box"><b>بارگذاری رسانه از همین پنل</b><p class="note">تصویر یا ویدیو را انتخاب کن؛ فایل به فضای رسانه‌ای متصل به Worker آپلود می‌شود و لینک آن خودکار ثبت می‌شود.</p><label>آپلود تصویر<input id="adImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label>آپلود ویدیو<input id="adVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime"></label><div id="adUploadState" class="note">حداکثر تصویر 8MB و ویدیو 80MB.</div></div><label>لینک تصویر / پوستر<input id="adImage" dir="ltr" placeholder="بعد از آپلود خودکار پر می‌شود"></label><label>لینک ویدیو<input id="adVideo" dir="ltr" placeholder="بعد از آپلود خودکار پر می‌شود"></label>
+  <div class="ads-two"><label>متن دکمه<input id="adButton" maxlength="35" placeholder="مشاهده بیشتر"></label><label>لینک مقصد<input id="adLink" dir="ltr" placeholder="https://example.com"></label></div>
+  <div class="ads-two"><label>شروع نمایش<input id="adStart" type="datetime-local"></label><label>پایان نمایش<input id="adEnd" type="datetime-local"></label></div>
+  <div class="ads-two"><label>تأخیر بعد از ورود (دقیقه)<input id="adDelay" type="number" min="0" max="1440" value="2" placeholder="مثلاً 2"></label><label>دفعات نمایش<select id="adFrequency"><option value="once">یک‌بار در روز</option><option value="session">هر بار ورود</option><option value="always">بدون محدودیت</option></select></label><label class="ads-check"><input id="adClosable" type="checkbox" checked> امکان بستن تبلیغ</label></div>
+  <label class="ads-check"><input id="adTrack" type="checkbox" checked> ثبت آمار کلیک</label>
+  <div class="ads-actions"><button class="ads-save" id="adSave" type="button">ذخیره کمپین</button><button class="ads-ghost" id="adReset" type="button">فرم جدید</button></div>
+  <p class="ads-local-note">کمپین‌ها از طریق Worker ذخیره می‌شوند. برای نمایش و شمارش واقعی در نسخه نصب‌شده، نسخه APK نیز باید API تبلیغات و گزارش بازدید را پیاده‌سازی کند.</p>
+ </div><div class="ads-side"><div class="panel ads-preview-panel"><div class="ads-section-title"><div><b>پیش‌نمایش زنده</b><small>نمای تقریبی داخل برنامه</small></div><span class="ads-live">LIVE PREVIEW</span></div><div class="ad-device"><div class="ad-device-top">۹:۴۱ <span>●●● ▰</span></div><div class="ad-appbar"><span class="ad-app-logo">M</span><b>Mobin VPN</b><small>تبلیغات</small></div><div class="ad-preview" id="adPreview"><div class="ad-preview-empty">✦<b>پیش‌نمایش تبلیغ</b><small>محتوای تبلیغ را وارد کن.</small></div></div><div class="ad-device-bottom"><i></i></div></div><div class="ads-preview-hint">پیش‌نمایش، انتشار واقعی را شبیه‌سازی نمی‌کند.</div></div>
+  <div class="panel ads-tips"><b>راهنمای رسانه</b><p>▧ <strong>تصویر</strong><small> لینک مستقیم JPG، PNG یا WebP</small></p><p>▶ <strong>ویدیو</strong><small> لینک مستقیم فایل MP4</small></p><p>✎ <strong>متن</strong><small> عنوان، توضیح و لینک مقصد</small></p></div></div></div>
+ <div class="panel ads-list-panel"><div class="ads-section-title"><div><b>کمپین‌های ذخیره‌شده</b><small>ویرایش، فعال‌سازی، توقف، حذف و انتقال اطلاعات</small></div><div class="ads-list-tools"><input id="adSearch" placeholder="جستجوی کمپین"><button id="adExport" type="button">خروجی JSON</button><label class="ads-import">ورود JSON<input id="adImport" type="file" accept="application/json"></label></div></div><div id="adList" class="ad-list"><div class="ad-empty">هنوز تبلیغی ثبت نشده است.</div></div></div>
+</section>
+
 </main>
-<nav class="seg" id="nav"><button class="sel" data-n="make">ساخت</button><button data-n="keys">کلیدها</button><button data-n="rec">بازیابی</button><button data-n="panel">پاسارگاد</button><button data-n="msg">پیام</button><button data-n="server">سرور</button><button data-n="svlist">سرورها</button></nav>
+<aside id="appSidebar" aria-label="منوی اصلی">
+  <div class="side-brand"><div class="side-mark">MV</div><div><b>Mobin VPN</b><small>CONTROL CENTER</small></div></div>
+  <div class="side-caption">فضای کاری</div>
+  <nav class="seg" id="nav" aria-label="بخش‌های پنل">
+    <button class="sel" data-n="dashboard"><span class="ni">⌂</span><span class="nt">داشبورد</span><span class="nav-arrow">‹</span></button>
+    <div class="nav-group-label">مدیریت سرویس</div>
+    <button data-n="svlist"><span class="ni">⌁</span><span class="nt">سرورها</span><span class="nav-arrow">‹</span></button>
+    <button data-n="make"><span class="ni">＋</span><span class="nt">ساخت کلید</span><span class="nav-arrow">‹</span></button>
+    <button data-n="keys"><span class="ni">▤</span><span class="nt">مدیریت کلیدها</span><span class="nav-arrow">‹</span></button>
+    <button data-n="rec"><span class="ni">↻</span><span class="nt">بازیابی کلید</span><span class="nav-arrow">‹</span></button>
+    <div class="nav-group-label">ابزارهای مدیریتی</div>
+    <button data-n="panel"><span class="ni">▦</span><span class="nt">پنل پاسارگاد</span><span class="nav-arrow">‹</span></button>
+    <button data-n="msg"><span class="ni">✉</span><span class="nt">پیام روی کلید</span><span class="nav-arrow">‹</span></button>
+    <button data-n="ads"><span class="ni">▣</span><span class="nt">مدیریت تبلیغات</span><span class="nav-arrow">‹</span></button>
+    <div class="nav-group-label">اتصال و تنظیمات</div>
+    <button data-n="server"><span class="ni">⚙</span><span class="nt">اتصال وب‌هوک / Worker</span><span class="nav-arrow">‹</span></button>
+  </nav>
+  <div class="side-footer"><span class="live-dot"></span><span>محیط مدیریت خصوصی</span><small>v2 • PREMIUM</small></div>
+</aside>
 <div id="toast"></div>
 <dialog id="dlg"><div id="qr"></div><button onclick="dlg.close()">بستن</button></dialog>
 <dialog id="subDlg"><div class="panel" style="max-width:480px;width:92vw"><b>کانفیگ‌های این اشتراک</b><p class="note">نام هرکدوم رو می‌تونی عوض کنی، بعد «تایید» رو بزن.</p><div id="subList" style="display:grid;gap:8px;max-height:50vh;overflow:auto;margin:10px 0"></div><div class="acts"><button id="subCancel">انصراف</button><button class="go" id="subOk">تایید</button></div></div></dialog>
@@ -2739,11 +2912,11 @@ let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('show')
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('کپی شد')}catch{const x=document.createElement('textarea');x.value=t;(document.querySelector('dialog[open]')||document.body).append(x);x.select();const ok=document.execCommand('copy');x.remove();ok?toast('کپی شد'):prompt('کپی کنید',t)}};
 const dl=(n,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/octet-stream'}));a.download=n;a.click()};
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
-let local=[...load('mobin-C3',[]),...load('mobin-S3',[])],remote=[],skew=0,srv=(()=>{try{return JSON.parse(sessionStorage.getItem('mobin-server'))||{url:'',token:''}}catch{return {url:'',token:''}}})(),kind='short',type='config',filter='all';
+let local=[...load('mobin-C3',[]),...load('mobin-S3',[])],remote=[],skew=0,srv=(()=>{try{return JSON.parse(MBS.getItem('mobin-server'))||{url:'',token:''}}catch{return {url:'',token:''}}})(),kind='short',type='config',filter='all';
 const saveLocal=()=>{for(const t of['C3','S3'])keep('mobin-'+t,local.filter(x=>x.key.startsWith(t)))};
 const api=async(path,method='GET',body)=>{
  let r;
- try{r=await fetch(srv.url+path,{method,headers:{authorization:'Bearer '+srv.token,...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)})}
+ try{r=await mbFetch(srv.url+path,{method,headers:{authorization:'Bearer '+srv.token,...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)})}
  catch(e){throw new Error('سرور در دسترس نیست (آدرس را چک کن): '+e.message)}
  const t=await r.text();let j;
  try{j=t?JSON.parse(t):{}}
@@ -2904,9 +3077,9 @@ let found;$('chk').oninput=async e=>{const v=e.target.value.replace(/\s/g,'');fo
 $('cp').onclick=()=>copy(found.body);
 $('add').onclick=()=>{const{name,exp,cap,key}=found;if(!local.some(x=>x.key===key)){local.unshift({name,exp,cap,key});saveLocal();draw()}toast('در فهرست است')};
 $('url').value=srv.url;$('token').value=srv.token;
-$('connect').onclick=async()=>{const url=$('url').value.trim().replace(/\/+$/,'');if(!/^https?:\/\/\S+$/.test(url))return toast('آدرس سرور درست نیست');srv={url,token:$('token').value.trim()};sessionStorage.setItem('mobin-server',JSON.stringify(srv));if(await refresh(true)){$('svConn').hidden=true;go('make')}};
+$('connect').onclick=async()=>{const url=$('url').value.trim().replace(/\/+$/,'');if(!/^https?:\/\/\S+$/.test(url))return toast('آدرس سرور درست نیست');srv={url,token:$('token').value.trim()};MBS.setItem('mobin-server',JSON.stringify(srv));if(await refresh(true)){$('svConn').hidden=true;go('make')}};
 const svGate=ok=>{$('svConn').hidden=ok};
-$('svLink').onclick=async()=>{const url=$('svUrl').value.trim().replace(/\/+$/,'');if(!/^https?:\/\/\S+$/.test(url))return toast('آدرس سرور درست نیست');srv={url,token:$('svTok').value.trim()};sessionStorage.setItem('mobin-server',JSON.stringify(srv));$('url').value=url;$('token').value=srv.token;const ok=await refresh(true);svGate(ok);if(!ok)$('svConn').scrollIntoView()};
+$('svLink').onclick=async()=>{const url=$('svUrl').value.trim().replace(/\/+$/,'');if(!/^https?:\/\/\S+$/.test(url))return toast('آدرس سرور درست نیست');srv={url,token:$('svTok').value.trim()};MBS.setItem('mobin-server',JSON.stringify(srv));$('url').value=url;$('token').value=srv.token;const ok=await refresh(true);svGate(ok);if(!ok)$('svConn').scrollIntoView()};
 $('svUrl').value=srv.url;$('svTok').value=srv.token;svGate(!!srv.url);
 hint();draw();refresh().then(svGate);
 
@@ -2916,9 +3089,9 @@ function svDraw(){
  if(!servers.length){box.innerHTML='<p class="note">هنوز سروری ذخیره نشده.</p>';return}
  for(const sv of servers){
   const row=el('div','kc');row.style.cssText='display:flex;align-items:center;gap:8px;padding:10px;margin:6px 0';
-  const nm=el('div','');nm.style.flex='1';nm.innerHTML=`<b>${sv.name||'(بی‌نام)'}</b> <span class="note">${sv.type==='sub'?'اشتراک':'کانفیگ'}${sv.pub?' · <b style="color:#8b5cf6">رایگان برای همه</b>':''}${sv.off?' · غیرفعال':''}</span>`;
+  const nm=el('div','');nm.style.flex='1';nm.innerHTML=`<b>${sv.name||'(بی‌نام)'}</b> <span class="note">کانفیگ · ${sv.flag||'🌐'} ${sv.countryName||''}${sv.pub?' · <b style="color:#8b5cf6">رایگان برای همه</b>':''}${sv.off?' · غیرفعال':''}</span>`;
   const bOff=el('button','',sv.off?'فعال‌سازی':'غیرفعال‌سازی');bOff.onclick=()=>busy(bOff).run(async()=>{try{await api('/admin/servers/'+sv.id,'PATCH',{off:!sv.off});await svRefresh()}catch(e){toast(e.message)}});
-  const bEdit=el('button','','ویرایش');bEdit.onclick=()=>{svEdit=sv.id;$('svName').value=sv.name||'';$('svBody').value=sv.body;$('svPub').checked=!!sv.pub;$('svCountry').value=sv.country||'other';svType=sv.type;[...$('svType').children].forEach(x=>x.classList.toggle('sel',x.dataset.t===svType));$('svGo').textContent='ذخیرهٔ ویرایش';scrollTo(0,0)};
+  const bEdit=el('button','','ویرایش');bEdit.onclick=()=>{svEdit=sv.id;$('svName').value=sv.name||'';$('svBody').value=sv.body;$('svPub').checked=!!sv.pub;$('svCountry').value=sv.country||'other';svType='config';$('svGo').textContent='ذخیرهٔ ویرایش';scrollTo(0,0)};
   const bDel=el('button','del','حذف');bDel.onclick=()=>{if(!confirm('حذف شود؟'))return;busy(bDel).run(async()=>{try{await api('/admin/servers/'+sv.id,'DELETE');await svRefresh()}catch(e){toast(e.message)}})};
   row.append(nm,bOff,bEdit,bDel);box.append(row);
  }
@@ -2926,11 +3099,11 @@ function svDraw(){
 async function svRefresh(){if(!srv.url)return;try{servers=(await api('/admin/servers')).servers;svDraw();svFillPicker()}catch(e){}}
 function svFillPicker(){
  const p=$('svPick');p.innerHTML='<option value="">— انتخاب نکن —</option>';
- for(const sv of servers){if(sv.off)continue;const o=document.createElement('option');o.value=sv.id;o.textContent=sv.name||'(بی‌نام)';p.append(o)}
+ for(const sv of servers){if(sv.off)continue;const o=document.createElement('option');o.value=sv.id;o.textContent=(sv.flag||'🌐')+' '+(sv.countryName||'')+' · '+(sv.name||'(Unnamed)');p.append(o)}
 }
-$('svType').onclick=e=>{const b=e.target.closest('button');if(!b)return;svType=b.dataset.t;[...$('svType').children].forEach(x=>x.classList.toggle('sel',x===b))};
+svType='config';
 $('svGo').onclick=async()=>{
- let name=$('svName').value.trim();const body=$('svBody').value.trim(),pub=$('svPub').checked,country=$('svCountry').value,meta={de:['🇩🇪','آلمان'],nl:['🇳🇱','هلند'],tr:['🇹🇷','ترکیه'],fi:['🇫🇮','فنلاند'],fr:['🇫🇷','فرانسه'],gb:['🇬🇧','بریتانیا'],us:['🇺🇸','آمریکا'],ca:['🇨🇦','کانادا'],ru:['🇷🇺','روسیه'],ir:['🇮🇷','ایران'],ae:['🇦🇪','امارات'],sg:['🇸🇬','سنگاپور'],jp:['🇯🇵','ژاپن'],other:['🌐','سایر']}[country],btn=$('svGo');let was=btn.textContent;
+ let name=$('svName').value.trim();const body=$('svBody').value.trim(),pub=$('svPub').checked,country=$('svCountry').value,meta={de:['🇩🇪','Germany'],nl:['🇳🇱','Netherlands'],tr:['🇹🇷','Türkiye'],fi:['🇫🇮','Finland'],fr:['🇫🇷','France'],gb:['🇬🇧','United Kingdom'],us:['🇺🇸','United States'],ca:['🇨🇦','Canada'],ru:['🇷🇺','Russia'],ir:['🇮🇷','Iran'],ae:['🇦🇪','United Arab Emirates'],sg:['🇸🇬','Singapore'],jp:['🇯🇵','Japan'],other:['🌐','Other']}[country],btn=$('svGo');let was=btn.textContent;
  if(!body){toast('متن سرور خالی است');return}
  if(!srv.url){$('svConn').hidden=false;$('svConn').scrollIntoView();toast('اول از کادر بالا به سرور وصل شو');return}
  btn.disabled=true;btn.textContent='…';
@@ -2945,8 +3118,8 @@ $('svGo').onclick=async()=>{
   }else if(!name&&svType==='config'){
    name=dec(body.split('\n')[0].split('#')[1]||'')
   }
-  if(svEdit){await api('/admin/servers/'+svEdit,'PATCH',{name,body,type:svType,pub,country,flag:meta[0],countryName:meta[1]});svEdit=null;was='افزودن و انتشار در برنامه'}
-  else await api('/admin/servers','POST',{name,body,type:svType,pub,country,flag:meta[0],countryName:meta[1]});
+  if(svEdit){await api('/admin/servers/'+svEdit,'PATCH',{name:name||meta[1]+' Server',body,type:'config',pub,country,flag:meta[0],countryName:meta[1]});svEdit=null;was='افزودن و انتشار در برنامه'}
+  else await api('/admin/servers','POST',{name:name||meta[1]+' Server',body,type:'config',pub,country,flag:meta[0],countryName:meta[1]});
   $('svName').value='';$('svBody').value='';$('svPub').checked=true;await svRefresh();toast('سرور ذخیره شد؛ در صورت انتشار، برنامه‌ها خودکار دریافت می‌کنند.')
  }catch(e){toast(e.message)}
  finally{btn.disabled=false;btn.textContent=was}
@@ -2963,7 +3136,7 @@ $('svPick').onchange=()=>{
 
 <script>
 {const G=i=>document.getElementById(i),P=load('mobin-pg',{url:'',user:'',token:'',mine:[]}),save=()=>keep('mobin-pg',P);G('pgU').value=P.url;G('pgN').value=P.user;
-const call=async(path,o={})=>{const r=await fetch(P.url+path,{...o,headers:{authorization:'Bearer '+P.token,...o.headers}});if(!r.ok)throw new Error('خطای '+r.status);return r.status===204?null:r.json()};
+const call=async(path,o={})=>{const r=await mbFetch(P.url+path,{...o,headers:{authorization:'Bearer '+P.token,...o.headers}});if(!r.ok)throw new Error('خطای '+r.status);return r.status===204?null:r.json()};
 const fail=e=>toast(e instanceof TypeError?'پنل در دسترس نیست یا CORS آن بسته است':e.message);
 let users=[],kind='';const GB=1073741824,mine=u=>P.mine.includes(P.url+'|'+u.username),path=u=>'/api/user/'+encodeURIComponent(u.username);
 const send=(p,method,body)=>call(p,{method,headers:{'content-type':'application/json'},body:body&&JSON.stringify(body)});
@@ -3009,7 +3182,7 @@ document.getElementById('go').click()};
  const b=document.getElementById('logout');
  if(!b)return;
  b.addEventListener('click',()=>{
-   sessionStorage.removeItem('mobin-server');
+   MBS.removeItem('mobin-server');
    try{localStorage.removeItem('mobin-server')}catch(e){}
    location.reload();
  });
@@ -3028,4 +3201,111 @@ document.querySelectorAll('[data-jump]').forEach(function(btn){
 });
 </script>
 
+
+<script id="mobin-control-center-adapter">
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  function syncDashboard(){
+    const keys = $('s0') ? $('s0').textContent : '—';
+    if($('dashKeys')) $('dashKeys').textContent = keys;
+    const connected = !!(document.querySelector('#net.on'));
+    if($('dashConnection')) $('dashConnection').textContent = connected ? 'متصل' : 'قطع';
+    if($('dashWorkerStatus')) {
+      $('dashWorkerStatus').textContent = connected ? 'متصل و آماده' : 'در انتظار اتصال';
+      $('dashWorkerStatus').style.color = connected ? '#4ce0aa' : '#ffc978';
+    }
+  }
+  const nav = $('nav');
+  if(nav){
+    const dash = nav.querySelector('[data-n="dashboard"]');
+    if(dash){
+      dash.addEventListener('click',function(){
+        document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s.dataset.v!=='dashboard');
+        nav.querySelectorAll('button[data-n]').forEach(b=>b.classList.toggle('sel',b===dash));
+        window.scrollTo({top:0,behavior:'smooth'});
+        syncDashboard();
+      });
+    }
+    nav.querySelectorAll('button[data-n]:not([data-n="dashboard"])').forEach(btn=>{
+      btn.addEventListener('click',function(){setTimeout(syncDashboard,80)});
+    });
+  }
+  const net=$('net');
+  if(net && window.MutationObserver){
+    new MutationObserver(syncDashboard).observe(net,{attributes:true,childList:true,characterData:true,subtree:true});
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDashboard()});
+  setTimeout(syncDashboard,250);
+})();
+</script>
+
+<script id="mobin-ads-manager">
+(()=>{
+ const $=id=>document.getElementById(id),K='mobin-ads-campaigns-v2';let ads=[];const fields=['adName','adType','adStatus','adPlacement','adAudience','adText','adSubtitle','adImage','adVideo','adButton','adLink','adStart','adEnd','adDelay','adFrequency','adClosable','adTrack'];
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),v=id=>$(id)?.value||'',token=()=>{try{return JSON.parse(MBS.getItem('mobin-server')||'{}')}catch{return {}}},api=async(path,method='GET',body)=>{let s=token();if(!s.url||!s.token)throw Error('ابتدا از بخش اتصال Worker وارد شو');let r=await fetch(s.url.replace(/\/$/,'')+path,{method,headers:{authorization:'Bearer '+s.token,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'خطای '+r.status);return d};
+ const persistLocal=()=>{try{localStorage.setItem(K,JSON.stringify(ads))}catch{}};const statusText=x=>x==='active'?'فعال':x==='paused'?'متوقف':'پیش‌نویس';
+ function draw(){let total=ads.reduce((n,a)=>n+(a.impressions||0),0);$('adTotal').textContent=ads.length;$('adActive').textContent=ads.filter(a=>a.adStatus==='active').length;$('adDraft').textContent=ads.filter(a=>a.adStatus==='draft').length;if($('adViews'))$('adViews').textContent=total.toLocaleString('fa-IR');let q=v('adSearch').toLowerCase();let rows=ads.filter(a=>(a.adName+' '+a.adText).toLowerCase().includes(q));$('adList').innerHTML=rows.length?rows.map(a=>`<div class="ad-row"><div class="ad-thumb">${a.adImage?`<img src="${esc(a.adImage)}" alt="">`:a.adType==='video'?'▶':'▧'}</div><div class="ad-row-main"><b>${esc(a.adName)}</b><small>${esc(({image:'تصویری',video:'ویدیویی',text:'متنی',mixed:'ترکیبی'}[a.adType]||''))} · <span class="ad-pill ${a.adStatus==='active'?'active':''}">${statusText(a.adStatus)}</span></small><div class="ad-metrics"><span>بازدید: ${(a.impressions||0).toLocaleString('fa-IR')}</span><span>کلیک: ${(a.clicks||0).toLocaleString('fa-IR')}</span><span>شروع: ${a.adStart?esc(a.adStart.replace('T',' ')):'فوری'}</span></div></div><div class="ad-row-actions"><button data-edit="${esc(a.id)}">ویرایش</button><button data-toggle="${esc(a.id)}">${a.adStatus==='active'?'توقف':'فعال‌سازی'}</button><button class="ad-danger" data-del="${esc(a.id)}">حذف</button></div></div>`).join(''):'<div class="ad-empty">هنوز تبلیغی ثبت نشده است.</div>'}
+ function preview(){let t=v('adType'),im=v('adImage'),vd=v('adVideo'),title=esc(v('adName')||'عنوان تبلیغ'),txt=esc(v('adText')),sub=esc(v('adSubtitle')),bt=esc(v('adButton')),ln=esc(v('adLink'));let media=t==='video'&&vd?`<video src="${vd}" controls playsinline preload="metadata"></video>`:['image','mixed'].includes(t)&&im?`<img src="${im}" alt="پوستر">`:'';let html=media+`<div class="ad-copy"><h4>${title}</h4>${sub?`<p>${sub}</p>`:''}${txt?`<p>${txt}</p>`:''}${bt?`<a href="${ln||'#'}" target="_blank" rel="noopener">${bt}</a>`:''}</div>`;$('adPreview').innerHTML=`<div class="ad-card-preview">${html}</div>`}
+ function reset(){fields.forEach(id=>{let e=$(id);if(!e)return;if(e.type==='checkbox')e.checked=true;else e.value=''});$('adType').value='image';$('adStatus').value='draft';$('adPlacement').value='home';$('adAudience').value='all';$('adFrequency').value='once';$('adDelay').value='2';$('adEditId').value='';$('adImageFile').value='';$('adVideoFile').value='';$('adSave').textContent='ذخیره کمپین';preview()}
+ async function load(){try{let d=await api('/admin/ads');ads=d.ads||[];draw()}catch(e){try{ads=JSON.parse(localStorage.getItem(K)||'[]')}catch{ads=[]}draw();if(token().url)notify(e.message)}}
+ function notify(t){if(typeof toast==='function')toast(t);else alert(t)}
+ $('adSave').onclick=async()=>{let o={id:$('adEditId').value||'ad_'+crypto.randomUUID(),created:Date.now()};fields.forEach(id=>o[id]=['adClosable','adTrack'].includes(id)?$(id).checked:v(id));o.delayMinutes=Math.max(0,Math.min(1440,Number(o.adDelay)||0));delete o.adDelay;o.startAt=o.adStart?new Date(o.adStart).getTime():0;o.endAt=o.adEnd?new Date(o.adEnd).getTime():0;o.impressions=0;o.clicks=0;if(!o.adName.trim())return notify('عنوان کمپین را وارد کن');if(o.startAt&&o.endAt&&o.endAt<o.startAt)return notify('زمان پایان قبل از شروع است');if((o.adType==='image'||o.adType==='mixed')&&!o.adImage)return notify('برای این نوع تبلیغ تصویر انتخاب یا آپلود کن');if(o.adType==='video'&&!o.adVideo)return notify('ویدیوی تبلیغ را آپلود کن');try{let d=await api(o.id&&ads.some(x=>x.id===o.id)?'/admin/ads/'+encodeURIComponent(o.id):'/admin/ads',o.id&&ads.some(x=>x.id===o.id)?'PATCH':'POST',o);let i=ads.findIndex(x=>x.id===o.id);if(i>=0)ads[i]={...ads[i],...d.ad};else ads.unshift(d.ad||o);draw();reset();notify('کمپین در Worker ذخیره شد')}catch(e){notify('ذخیره روی سرور انجام نشد: '+e.message+'؛ اطلاعات موقت در همین مرورگر نگه داشته شد.');ads.unshift(o);persistLocal();draw()}};
+ $('adReset').onclick=reset;fields.forEach(id=>{let e=$(id);e?.addEventListener('input',preview);e?.addEventListener('change',preview)});$('adSearch').oninput=draw;
+ $('adList').onclick=async e=>{let b=e.target.closest('button');if(!b)return;let id=b.dataset.edit||b.dataset.toggle||b.dataset.del,a=ads.find(x=>x.id===id);if(!a)return;if(b.dataset.edit){fields.forEach(k=>{let z=$(k);if(!z)return;if(z.type==='checkbox')z.checked=!!a[k];else z.value=a[k]??(k==='adDelay'?a.delayMinutes??2:'')});$('adEditId').value=a.id;$('adSave').textContent='ذخیره تغییرات';preview();$('adsView').scrollIntoView({behavior:'smooth'})}else if(b.dataset.toggle||b.dataset.del){if(b.dataset.del&&!confirm('این کمپین حذف شود؟'))return;try{if(b.dataset.del)await api('/admin/ads/'+encodeURIComponent(id),'DELETE');else await api('/admin/ads/'+encodeURIComponent(id),'PATCH',{adStatus:a.adStatus==='active'?'paused':'active'});await load()}catch(err){notify(err.message)}}};
+ $('adExport').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(ads,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mobin-vpn-ads.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ $('adImport').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;for(let a of arr)await api('/admin/ads','POST',a);await load();notify('کمپین‌ها وارد شدند')}catch{notify('ورود ناموفق بود؛ ساختار فایل یا اتصال Worker را بررسی کن')}e.target.value=''};
+ async function upload(inputId,targetId,kind){let f=$(inputId).files[0];if(!f)return;let max=kind==='video'?80*1024*1024:8*1024*1024;if(f.size>max)return notify('حجم فایل از حد مجاز بیشتر است');let state=$('adUploadState');state.textContent='در حال آپلود…';try{let s=token();if(!s.url||!s.token)throw Error('اتصال Worker برقرار نیست');let fd=new FormData();fd.append('file',f);fd.append('kind',kind);let r=await fetch(s.url.replace(/\/$/,'')+'/admin/media',{method:'POST',headers:{authorization:'Bearer '+s.token},body:fd});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'خطای '+r.status);$(targetId).value=d.url;preview();state.textContent='آپلود شد: '+f.name;notify('رسانه آپلود و لینک ثبت شد')}catch(e){state.textContent='آپلود ناموفق: '+e.message;notify('آپلود انجام نشد؛ Worker باید فضای رسانه‌ای R2 داشته باشد. '+e.message)}}
+ $('adImageFile').onchange=()=>upload('adImageFile','adImage','image');$('adVideoFile').onchange=()=>upload('adVideoFile','adVideo','video');
+ window.addEventListener('mobin:ads-refresh',load);draw();preview();load();
+})();
+</script>
+<script id="mobin-v3-runtime">
+(()=>{const $=id=>document.getElementById(id),get=()=>{try{return JSON.parse(MBS.getItem('mobin-server')||'{}')}catch{return {}}},api=async p=>{let s=get();if(!s.url||!s.token)throw Error('ابتدا Worker را متصل کن');let r=await mbFetch(s.url.replace(/\/$/,'')+p,{headers:{authorization:'Bearer '+s.token},cache:'no-store'});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(r.status===401?'توکن منقضی یا نامعتبره؛ از بخش اتصال دوباره وصل شو':(d.error||'HTTP '+r.status));return d};
+ $('menuToggle').onclick=()=>document.body.classList.toggle('menu-open');$('appSidebar').addEventListener('click',e=>{if(e.target.closest('button[data-n]'))document.body.classList.remove('menu-open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu-open')});
+ async function stats(){try{let d=await api('/admin/stats');$('statInstalls').textContent=Number(d.installs||0).toLocaleString('fa-IR');$('statActive').textContent=Number(d.active24h||0).toLocaleString('fa-IR');$('statLive').textContent=Number(d.online5m||0).toLocaleString('fa-IR');$('statImpressions').textContent=Number(d.impressions||0).toLocaleString('fa-IR');$('statsNote').textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR')+' · داده از Worker';}catch(e){$('statsNote').textContent='آمار هنوز به Worker متصل نیست یا نسخه Worker قدیمی است: '+e.message}}
+ async function servers(){try{let d=await api('/admin/servers/status');let arr=d.servers||[];$('serverLiveList').innerHTML=arr.length?arr.map(s=>{let fresh=s.check&&Date.now()-s.check.checkedAt<300000,real=fresh?(s.check.online?'آنلاین طبق گزارش APK':'آفلاین طبق گزارش APK'):'هنوز گزارشی از APK نرسیده';let live=fresh&&s.check.online;return `<div class="server-live-item"><b>${s.flag||'🌐'} ${String(s.countryName||'').replace(/[&<>]/g,'')} · ${String(s.name||'Unnamed').replace(/[&<>]/g,'')}</b><small>${s.published?'منتشرشده برای برنامه':'منتشر نشده / غیرفعال'}</small><div class="live-state ${live?'':'off'}">● ${real}</div></div>`}).join(''):'<p class="note">سروری ثبت نشده است.</p>'}catch(e){$('serverLiveList').textContent='وضعیت سرورها در دسترس نیست: '+e.message}}
+ $('statsReload').onclick=stats;$('serverStatusReload').onclick=servers;const oldGo=window.go;document.querySelectorAll('#nav [data-n]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.n==='dashboard'){stats();servers()}if(b.dataset.n==='svlist')servers()}));setTimeout(()=>{stats();servers()},900);setInterval(()=>{if(document.visibilityState==='visible'){stats();servers()}},60000);
+})();
+</script>
+<script>(()=>{const nav=document.getElementById('nav'),anchor=document.querySelector('section[data-v="ads"]');if(!nav||!anchor)return;
+const el=(t,p,o)=>{const e=Object.assign(document.createElement(t),o||{});if(p)p.appendChild(e);return e};
+const fa=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:2}),GB=1073741824;
+async function api(path,method='GET',body){let s={};try{s=JSON.parse(MBS.getItem('mobin-server')||'{}')}catch(e){}if(!s.url||!s.token)throw Error('اول از بخش اتصال، Worker را وصل کن');
+ const r=await mbFetch(s.url.replace(/\/$/,'')+path,{method,headers:{authorization:'Bearer '+s.token,...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)},method==='GET'?3:1);
+ const d=r.status===204?{}:await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'خطای '+r.status);return d}
+el('style',document.head,{textContent:'#hookView .hk{border:1px solid #8884;border-radius:16px;padding:14px;margin:12px 0}#hookView input[type=url]{width:100%;box-sizing:border-box;direction:ltr}#hookView button{margin:4px}#hookView .r{border-bottom:1px solid #8883;padding:8px 0;font-size:13px}#hookView code{word-break:break-all;direction:ltr;display:block}'});
+const view=el('section',null,{id:'hookView',hidden:true});view.dataset.v='hook';anchor.before(view);
+const b=el('button',null,{innerHTML:'<span class="ni">⚡</span><span class="nt">وبهوک، آنلاین‌ها و حجم</span><span class="nav-arrow">‹</span>'});b.dataset.n='hook';nav.appendChild(b);
+const card=title=>{const c=el('div',view,{className:'hk'});el('h3',c,{textContent:title});return c};
+el('h2',view,{textContent:'وبهوک، آنلاین‌ها و حجم'});
+const msg=el('p',view,{id:'hkMsg'});const say=t=>msg.textContent=t;
+const w=card('وبهوک');const url=el('input',w,{type:'url',id:'hkUrl',placeholder:'https://example.com/hook'});
+const onL=el('label',w,{textContent:' فعال'}),on=el('input',null,{type:'checkbox',id:'hkOn'});onL.prepend(on);
+const evBox=el('div',w),acts=el('div',w),secret=el('code',w),log=el('div',w);
+let boxes=[];
+async function loadHook(){const d=await api('/admin/webhook');url.value=d.url;on.checked=d.enabled;evBox.textContent='';
+ boxes=d.allEvents.map(n=>{const l=el('label',evBox,{textContent:' '+n,style:'display:block;direction:ltr;text-align:right'}),c=el('input',null,{type:'checkbox',value:n,checked:d.events.includes(n)});l.prepend(c);return c});
+ log.textContent='';for(const x of d.log.slice(0,8))el('div',log,{className:'r',textContent:x.event+' · '+x.status+' · '+new Date(x.at).toLocaleString('fa-IR')})}
+const run=fn=>async()=>{try{say('…');await fn();if(msg.textContent==='…')say('انجام شد')}catch(e){say(e.message)}};
+const save=rotate=>run(async()=>{const r=await api('/admin/webhook','PUT',{url:url.value.trim(),enabled:on.checked,events:boxes.filter(c=>c.checked).map(c=>c.value),rotateSecret:rotate});secret.textContent=r.secret?'secret: '+r.secret:'';await loadHook()});
+el('button',acts,{textContent:'ذخیره',id:'hkSave',onclick:save(false)});el('button',acts,{textContent:'secret جدید',onclick:save(true)});
+el('button',acts,{textContent:'ارسال آزمایشی',onclick:run(async()=>{const r=await api('/admin/webhook/test','POST');await loadHook();say('نتیجه: '+r.status)})});
+const o=card('دستگاه‌های آنلاین'),olist=el('div',o);
+async function loadOnline(){const d=await api('/admin/online');olist.textContent='';el('b',olist,{textContent:fa(d.online.length)+' آنلاین'});for(const x of d.online)el('div',olist,{className:'r',textContent:x.id.slice(0,12)+' · نسخه '+(x.appVersion||'—')+' · '+fa(Math.round((d.now-x.lastSeen)/60000))+' دقیقه پیش'})}
+const k=card('حجم و زمان کلیدها'),klist=el('div',k);
+async function loadKeys(){const d=await api('/admin/keys');klist.textContent='';for(const key of d.keys){const r=el('div',klist,{className:'r'});
+ el('b',r,{textContent:(key.name||key.code.slice(0,8))+(key.off?' (غیرفعال)':'')});
+ el('div',r,{textContent:'مصرف '+fa(key.used/GB)+' از '+(key.limit?fa(key.limit/GB)+' GB':'نامحدود')+' · '+(key.exp?(key.exp>d.now?fa(Math.ceil((key.exp-d.now)/86400000))+' روز مانده':'منقضی'):'بدون انقضا')});
+ const patch=body=>run(async()=>{await api('/admin/keys/'+key.code,'PATCH',body);await loadKeys()});
+ el('button',r,{textContent:'+۱ گیگ',onclick:patch({addBytes:GB})});el('button',r,{textContent:'+۳۰ روز',onclick:patch({addMinutes:43200})});el('button',r,{textContent:key.off?'فعال':'غیرفعال',onclick:patch({off:!key.off})})}
+ if(!d.keys.length)el('div',klist,{textContent:'کلیدی نیست.'})}
+const all=run(async()=>{await loadHook();await loadOnline();await loadKeys()});
+el('button',view,{textContent:'بازخوانی',onclick:all});
+const show=()=>{document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s!==view);[...nav.children].forEach(x=>x.classList.toggle('sel',x===b));document.body.classList.remove('menu-open');scrollTo(0,0);all()};
+b.addEventListener('click',e=>{e.stopImmediatePropagation();show()});
+nav.addEventListener('click',e=>{const t=e.target.closest('button[data-n]');if(t&&t!==b){view.hidden=true;b.classList.remove('sel')}},true);
+setInterval(()=>{if(!view.hidden&&document.visibilityState==='visible')loadOnline().catch(()=>{})},60000);
+})();
+</script>
 </body></html>
