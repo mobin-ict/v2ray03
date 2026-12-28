@@ -3158,11 +3158,11 @@ const saveLocal=()=>{for(const t of['C3','S3'])keep('mobin-'+t,local.filter(x=>x
 const api=async(path,method='GET',body)=>{
  let r;
  try{r=await mbFetch(srv.url+path,{method,headers:{authorization:'Bearer '+srv.token,...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)})}
- catch(e){throw new Error('درخواست به Worker نرسید. این سه مورد را چک کن: (۱) آدرس Worker در تنظیمات درست باشد: '+srv.url+' (۲) Worker از این شبکه باز شود: '+srv.url.replace(/\/$/,'')+'/health (۳) متغیر ALLOWED_ORIGIN در Worker دقیقاً برابر '+location.origin+' باشد (بدون / انتهایی). جزئیات: '+e.message)}
+ catch(e){throw new Error('درخواست به Worker نرسید. این سه مورد را چک کن: (۱) آدرس Worker در تنظیمات درست باشد: '+srv.url+' (۲) Worker از این شبکه باز شود: '+srv.url.replace(/\/$/,'')+'/health (۳) متغیر ALLOWED_ORIGIN در Worker دقیقاً برابر '+location.origin+' باشد (بدون / انتهایی؛ اگر پنل را از فایل محلی باز کرده‌ای مقدار null بگذار). جزئیات: '+e.message)}
  const t=await r.text();let j;
  try{j=t?JSON.parse(t):{}}
  catch{throw new Error('پاسخ سرور JSON نبود (کد '+r.status+'): '+t.slice(0,140).replace(/\s+/g,' ')||'(خالی)')}
- if(!r.ok)throw new Error(j.error||('خطای '+r.status));
+ if(!r.ok){const m={401:'رمز پنل (ADMIN) اشتباه است یا کمتر از ۳۲ کاراکتر است. همان مقدار Secret ADMIN را وارد کن.',403:'این صفحه در ALLOWED_ORIGIN تعریف‌شده در Worker نیست. مقدار ALLOWED_ORIGIN را برابر '+location.origin+' بگذار و Worker را دوباره Deploy کن.',404:'مسیر API روی Worker پیدا نشد. فایل Worker جدید را Deploy کن.',429:'تعداد درخواست زیاد است؛ چند دقیقه صبر کن.'};throw new Error(m[r.status]||(r.status>=500?'Worker خطای داخلی داد (کد '+r.status+'). لاگ Worker را در Cloudflare ببین.':(j.error||('خطای '+r.status))))}
  return j
 };
 const busy=(btn,label)=>{const was=btn.textContent,on=v=>{btn.disabled=v;btn.textContent=v?'…':was};return{async run(fn){on(true);try{return await fn()}finally{on(false)}}}};
@@ -3318,7 +3318,7 @@ let found;$('chk').oninput=async e=>{const v=e.target.value.replace(/\s/g,'');fo
 $('cp').onclick=()=>copy(found.body);
 $('add').onclick=()=>{const{name,exp,cap,key}=found;if(!local.some(x=>x.key===key)){local.unshift({name,exp,cap,key});saveLocal();draw()}toast('در فهرست است')};
 $('url').value=srv.url;$('token').value=srv.token;
-$('connect').onclick=async()=>{const url=$('url').value.trim().replace(/\/+$/,'');if(!/^https?:\/\/\S+$/.test(url))return toast('آدرس سرور درست نیست');srv={url,token:$('token').value.trim()};MBS.setItem('mobin-server',JSON.stringify(srv));if(await refresh(true)){$('svConn').hidden=true;go('make')}};
+$('connect').onclick=async()=>{const url=$('url').value.trim().replace(/\/+$/,'');if(!/^https?:\/\/\S+$/.test(url))return toast('آدرس سرور درست نیست');const tok=$('token').value.trim();if(!tok)return toast('رمز پنل (ADMIN) را وارد کن');srv={url,token:tok};MBS.setItem('mobin-server',JSON.stringify(srv));if(await refresh(true)){$('svConn').hidden=true;go('make')}};
 const svGate=ok=>{$('svConn').hidden=ok};
 $('svLink').onclick=async()=>{const url=$('svUrl').value.trim().replace(/\/+$/,'');if(!/^https?:\/\/\S+$/.test(url))return toast('آدرس سرور درست نیست');srv={url,token:$('svTok').value.trim()};MBS.setItem('mobin-server',JSON.stringify(srv));$('url').value=url;$('token').value=srv.token;const ok=await refresh(true);svGate(ok);if(!ok)$('svConn').scrollIntoView()};
 $('svUrl').value=srv.url;$('svTok').value=srv.token;svGate(!!srv.url);
@@ -3650,4 +3650,4 @@ preview();setInterval(preview,30000)})();</script>
   scan();
 })();
 </script>
-</body></html>       
+</body></html>
