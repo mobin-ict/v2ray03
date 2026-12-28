@@ -3158,7 +3158,7 @@ const saveLocal=()=>{for(const t of['C3','S3'])keep('mobin-'+t,local.filter(x=>x
 const api=async(path,method='GET',body)=>{
  let r;
  try{r=await mbFetch(srv.url+path,{method,headers:{authorization:'Bearer '+srv.token,...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)})}
- catch(e){throw new Error('سرور در دسترس نیست (آدرس را چک کن): '+e.message)}
+ catch(e){throw new Error('درخواست به Worker نرسید. این سه مورد را چک کن: (۱) آدرس Worker در تنظیمات درست باشد: '+srv.url+' (۲) Worker از این شبکه باز شود: '+srv.url.replace(/\/$/,'')+'/health (۳) متغیر ALLOWED_ORIGIN در Worker دقیقاً برابر '+location.origin+' باشد (بدون / انتهایی). جزئیات: '+e.message)}
  const t=await r.text();let j;
  try{j=t?JSON.parse(t):{}}
  catch{throw new Error('پاسخ سرور JSON نبود (کد '+r.status+'): '+t.slice(0,140).replace(/\s+/g,' ')||'(خالی)')}
@@ -3170,7 +3170,7 @@ const now=()=>Date.now()+skew;
 async function refresh(say){
  if(!srv.url){draw();return false}
  try{const j=await api('/admin/keys');remote=j.keys;skew=j.now-Date.now();$('net').textContent='● سرور وصل است';$('net').className='on';draw();svRefresh();if(say)toast('به‌روز شد');return true}
- catch(e){$('net').textContent='سرور وصل نیست';$('net').className='';draw();if(say)toast(e.message.includes('fetch')?'سرور در دسترس نیست':e.message);return false}}
+ catch(e){$('net').textContent='سرور وصل نیست';$('net').className='';draw();if(say)toast(e.message.includes('نرسید')?'Worker در دسترس نیست؛ آدرس، ALLOWED_ORIGIN یا اتصال را چک کن':e.message);return false}}
 const all=()=>[...remote.map(k=>({...k,short:true,key:k.code})),...local.map(k=>({...k,short:false,type:k.key.startsWith('S3')?'sub':'config'}))];
 const state=k=>k.off?'off':(k.exp&&k.exp<=now())||(k.limit&&(k.used||0)>=k.limit)?'exp':'on';
 const LOOK={on:['فعال','var(--ok)'],off:['غیرفعال','var(--warn)'],exp:['منقضی','var(--bad)']};
@@ -3545,7 +3545,7 @@ el('button',acts,{textContent:'ارسال آزمایشی',onclick:run(async()=>{
 const o=card('دستگاه‌های آنلاین'),olist=el('div',o);
 async function loadOnline(){const d=await api('/admin/online');olist.textContent='';el('b',olist,{textContent:fa(d.online.length)+' آنلاین'});for(const x of d.online)el('div',olist,{className:'r',textContent:x.id.slice(0,12)+' · نسخه '+(x.appVersion||'—')+' · '+fa(Math.round((d.now-x.lastSeen)/60000))+' دقیقه پیش'})}
 const k=card('حجم و زمان کلیدها'),klist=el('div',k);
-async function loadKeys(){const d=await api('/admin/keys');klist.textContent='';for(const key of d.keys){const r=el('div',klist,{className:'r'});
+async function loadKeys(){const d=await api('/admin/keys');klist.textContent='';for(const key of d.keys){const r=el('div',klist,{className:'r'});r.dataset.code=key.code;
  el('b',r,{textContent:(key.name||key.code.slice(0,8))+(key.off?' (غیرفعال)':'')});
  el('div',r,{textContent:'مصرف '+fa(key.used/GB)+' از '+(key.limit?fa(key.limit/GB)+' GB':'نامحدود')+' · '+(key.exp?(key.exp>d.now?fa(Math.ceil((key.exp-d.now)/86400000))+' روز مانده':'منقضی'):'بدون انقضا')});
  const patch=body=>run(async()=>{await api('/admin/keys/'+key.code,'PATCH',body);await loadKeys()});
@@ -3581,7 +3581,7 @@ async function servers(){const {servers:l}=await api('/admin/servers');body.text
   g[k].forEach((s,i)=>{const r=E('div',d);E('span',r,{textContent:(CC[k]||'Other')+' '+(i+1)+(s.vip?' 🔒':'')+' ',dir:'ltr'});const o=E('small',r);
    const test=key=>async()=>{const j=await api('/admin/ping?id='+s.id),x=j[key];o.textContent=!x?'بدون گزارش':(x.ok??x.online)?'✅ '+(x.ms||'')+' ms':'❌'};
    tests.push(test('tcp'));real.push(test('app'));btn(r,'پینگ',test('tcp'));btn(r,'واقعی',test('app'));
-   btn(r,s.vip?'عمومی کن':'قفل کن',async()=>{await api('/admin/servers/'+s.id,'PATCH',{vip:!s.vip});await servers()});
+   btn(r,s.vip?'عمومی کن':'قفل کن',async()=>{const next=s.vip?false:confirm('سرور به «اختصاصی» (قفل) منتقل شود؟\nOK = اختصاصی · Cancel = عمومی');await api('/admin/servers/'+s.id,'PATCH',{vip:next});await servers()});
    btn(r,'ویرایش',async()=>{if(r.lastChild.className==='ed'){r.lastChild.remove();return}const b=E('div',r,{className:'ed'}),cc=E('select',b);for(const c in CC)E('option',cc,{value:c,textContent:CC[c]});cc.value=s.country;const t=E('textarea',b,{value:s.body,rows:4,dir:'ltr'});t.style.width='95%';
     btn(b,'ذخیره',async()=>{const c=cc.value;await api('/admin/servers/'+s.id,'PATCH',{body:t.value.trim(),country:c,countryName:CC[c],name:CC[c],flag:String.fromCodePoint(...[...c.toUpperCase()].map(x=>x.charCodeAt(0)+127397))});await servers()})});
    btn(r,'حذف',async()=>{if(confirm('حذف شود؟')){await api('/admin/servers/'+s.id,'DELETE');await servers()}})})}}
@@ -3633,4 +3633,21 @@ preview();setInterval(preview,30000)})();</script>
 })();
 </script>
 <script id="mobin-ops-tools-runtime">(()=>{const $=id=>document.getElementById(id);const cfg=()=>{try{return JSON.parse(MBS.getItem('mobin-server')||'{}')}catch{return {}}};async function call(path,method='GET',body){const s=cfg();if(!s.url||!s.token)throw Error('ابتدا Worker را متصل کن');const r=await fetch(s.url.replace(/\/$/,'')+path,{method,headers:{authorization:'Bearer '+s.token,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'HTTP '+r.status);return d}function say(id,t){if($(id))$(id).textContent=t}function fail(e){if(typeof toast==='function')toast(e.message);else alert(e.message)}$('opsRefresh')?.addEventListener('click',async()=>{try{const d=await call('/admin/health');say('opsHealthText',`Worker: ${d.worker} · KV: ${d.storage?'متصل':'ناموجود'} · R2: ${d.media?'متصل':'استفاده نمی‌شود'} · سرورها: ${d.counts.servers} · کمپین‌ها: ${d.counts.ads} · نصب‌ها: ${d.counts.installs} · پاسخ: ${d.responseMs}ms`)}catch(e){say('opsHealthText','خطا: '+e.message);fail(e)}});$('opsAuditLoad')?.addEventListener('click',async()=>{try{const d=await call('/admin/audit');say('opsAuditText',(d.log||[]).slice(0,8).map(x=>new Date(x.at).toLocaleString('fa-IR')+' · '+(x.method||'')+' '+(x.path||x.action||'')).join('\n')||'هنوز رویدادی ثبت نشده است.')}catch(e){fail(e)}});$('opsBackup')?.addEventListener('click',async()=>{try{const d=await call('/admin/backup');const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='mobin-worker-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);say('opsHealthText','نسخه پشتیبان آماده شد.')}catch(e){fail(e)}});$('opsRestoreFile')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(!confirm('بازیابی، رکوردهای موجود با کلیدهای یکسان را بازنویسی می‌کند. ادامه می‌دهی؟')){e.target.value='';return}try{const d=JSON.parse(await f.text());const r=await call('/admin/backup/restore','POST',d);say('opsHealthText','بازیابی انجام شد: '+r.restored+' رکورد');if(typeof toast==='function')toast('بازیابی انجام شد')}catch(err){fail(err)}e.target.value=''});$('opsAdsLoad')?.addEventListener('click',async()=>{try{const d=await call('/admin/ads/analytics');say('opsAdsText',(d.rows||[]).map(x=>`${x.name}: بازدید ${x.impressions} · کلیک ${x.clicks} · CTR ${x.ctr===null?'—':x.ctr+'%'}`).join('\n')||'داده‌ای موجود نیست.')}catch(e){fail(e)}})})();</script>
-</body></html>
+<script id="mv-key-tools">
+(function(){
+  function addTools(row){
+    if(!row.dataset.code||row.querySelector('.mv-tools'))return;
+    const code=row.dataset.code, box=document.createElement('div');
+    box.className='mv-tools';box.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
+    const mk=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;box.appendChild(b)};
+    mk('بازیابی دستگاه‌ها',async()=>{if(!confirm('قفل دستگاه‌های این کلید پاک شود؟'))return;try{await api('/admin/keys/'+code+'/reset-devices','POST');notify('دستگاه‌های کلید آزاد شد')}catch(e){notify(e.message)}});
+    mk('کد یک‌بار مصرف',async()=>{const c=+prompt('تعداد کد؟','5');if(!c)return;const m=+prompt('اعتبار هر کد (دقیقه)؛ 0 یعنی بدون محدودیت زمانی','0')||0;try{const r=await api('/admin/keys/'+code+'/otp','POST',{count:c,ttlMinutes:m});prompt('کدها را کپی کن:',r.codes.join('\n'))}catch(e){notify(e.message)}});
+    mk('تغییر زمان (روز)',async()=>{const d=+prompt('تعداد روز از امروز','30');if(!d)return;try{await api('/admin/keys/'+code,'PATCH',{exp:Date.now()+d*86400000});notify('زمان کلید تغییر کرد')}catch(e){notify(e.message)}});
+    row.appendChild(box);
+  }
+  const scan=()=>document.querySelectorAll('.r[data-code]').forEach(addTools);
+  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+  scan();
+})();
+</script>
+</body></html>       
