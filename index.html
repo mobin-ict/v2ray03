@@ -3522,9 +3522,7 @@ $('adImageFile').onchange=()=>upload('adImageFile','adImage','image');$('adVideo
 <script>(()=>{const nav=document.getElementById('nav'),anchor=document.querySelector('section[data-v="ads"]');if(!nav||!anchor)return;
 const el=(t,p,o)=>{const e=Object.assign(document.createElement(t),o||{});if(p)p.appendChild(e);return e};
 const fa=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:2}),GB=1073741824;
-async function api(path,method='GET',body){let s={};try{s=JSON.parse(MBS.getItem('mobin-server')||'{}')}catch(e){}if(!s.url||!s.token)throw Error('اول از بخش اتصال، Worker را وصل کن');
- const r=await mbFetch(s.url.replace(/\/$/,'')+path,{method,headers:{authorization:'Bearer '+s.token,...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)},method==='GET'?3:1);
- const d=r.status===204?{}:await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'خطای '+r.status);return d}
+async /* duplicate api() removed; the later definition below is used */
 el('style',document.head,{textContent:'#hookView .hk{border:1px solid #8884;border-radius:16px;padding:14px;margin:12px 0}#hookView input[type=url]{width:100%;box-sizing:border-box;direction:ltr}#hookView button{margin:4px}#hookView .r{border-bottom:1px solid #8883;padding:8px 0;font-size:13px}#hookView code{word-break:break-all;direction:ltr;display:block}'});
 const view=el('section',null,{id:'hookView',hidden:true});view.dataset.v='hook';anchor.before(view);
 const b=el('button',null,{innerHTML:'<span class="ni">⚡</span><span class="nt">وبهوک، آنلاین‌ها و حجم</span><span class="nav-arrow">‹</span>'});b.dataset.n='hook';nav.appendChild(b);
