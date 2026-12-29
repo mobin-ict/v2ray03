@@ -3335,14 +3335,19 @@ function svDraw(){
   grp.dataset.n=+(grp.dataset.n||0)+1;grp.querySelector("small").textContent=grp.dataset.n+" سرور";
   const row=el('div','kc');row.style.cssText='display:flex;align-items:center;gap:8px;padding:10px;margin:6px 0';
   const nm=el('div','');nm.style.flex='1';nm.innerHTML=`<b>${sv.name||'(بی‌نام)'}</b> <span class="note">${sv.pub?' · <b style="color:#8b5cf6">رایگان برای همه</b>':''}${sv.off?' · غیرفعال':''}</span>`;
-  const bOff=el('button','',sv.off?'فعال‌سازی':'غیرفعال‌سازی');bOff.onclick=()=>busy(bOff).run(async()=>{try{await api('/admin/servers/'+sv.id,'PATCH',{off:!sv.off});await svRefresh()}catch(e){toast(e.message)}});
+  const bOff=el('button','',sv.off?'فعال‌سازی':'غیرفعال‌سازی');bOff.onclick=()=>busy(bOff).run(async()=>{try{await api('/admin/servers/'+sv.id,'PATCH',{off:!sv.off});await autoPublish();await svRefresh()}catch(e){toast(e.message)}});
   const bEdit=el('button','','ویرایش');bEdit.onclick=()=>{svEdit=sv.id;$('svName').value=sv.name||'';$('svBody').value=sv.body;$('svPub').checked=!!sv.pub;$('svCountry').value=sv.country||'other';svType='config';$('svGo').textContent='ذخیرهٔ ویرایش';scrollTo(0,0)};
-  const bDel=el('button','del','حذف');bDel.onclick=()=>{if(!confirm('حذف شود؟'))return;busy(bDel).run(async()=>{try{await api('/admin/servers/'+sv.id,'DELETE');await svRefresh()}catch(e){toast(e.message)}})};
+  const bDel=el('button','del','حذف');bDel.onclick=()=>{if(!confirm('حذف شود؟'))return;busy(bDel).run(async()=>{try{await api('/admin/servers/'+sv.id,'DELETE');await autoPublish();await svRefresh()}catch(e){toast(e.message)}})};
   const out=el("span","svr");out.textContent=res[sv.id]||"";const bPing=el("button","svp","📶");bPing.type="button";bPing.title="پینگ";
    bPing.onclick=async()=>{const put=t=>{res[sv.id]=t;out.textContent=t};put("در حال بررسی…");try{const d=await api("/admin/ping?id="+encodeURIComponent(sv.id));put((d.tcp.ok?"پورت باز "+d.tcp.ms+"ms":"پورت بدون پاسخ")+(d.app?" | برنامه: "+(d.app.online?(d.app.ms?d.app.ms+"ms":"فعال"):"خطا"):""))}catch(e){put("خطا: "+e.message)}};
    row.append(nm,out,bPing,bOff,bEdit,bDel);grp.append(row);
  }
 }
+let pendingPub=0;
+function markUnpublished(){pendingPub++;updPubBar()}
+function updPubBar(){let b=document.getElementById('pubBar');if(!b){b=document.createElement('div');b.id='pubBar';b.style.cssText='position:fixed;top:12px;right:12px;left:12px;max-width:520px;margin:auto;z-index:99999;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#241a45;border:1px solid #8b5cf6;border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px #000a';const s=document.createElement('span');s.id='pubTxt';const k=document.createElement('button');k.id='pubGo';k.textContent='انتشار';k.style.cssText='background:linear-gradient(90deg,#8b5cf6,#06b6d4);border:0;color:#fff;border-radius:12px;padding:8px 18px;font-weight:700;cursor:pointer';k.onclick=publishNow;b.appendChild(s);b.appendChild(k);document.body.appendChild(b)}document.getElementById('pubTxt').textContent=pendingPub?('تغییر منتشرنشده: '+pendingPub):'همه‌چیز منتشر شده';b.style.display=pendingPub?'flex':'none'}
+async function publishNow(){const k=document.getElementById('pubGo');k.disabled=true;k.textContent='...';try{const r=await api('/admin/publish','POST',{});if(r.github&&r.github.ok){pendingPub=0;toast('منتشر شد و در گیت‌هاب ذخیره شد.')}else toast('منتشر شد ولی گیت‌هاب خطا داد: '+((r.github&&(r.github.error||r.github.status))||'نامعلوم'))}catch(e){toast('انتشار ناموفق: '+e.message)}finally{k.disabled=false;k.textContent='انتشار';updPubBar()}}
+async function autoPublish(){markUnpublished()}
 async function svRefresh(){if(!srv.url)return;try{servers=(await api('/admin/servers')).servers;svDraw();svFillPicker()}catch(e){}}
 function svFillPicker(){
  const p=$('svPick');p.innerHTML='<option value="">— انتخاب نکن —</option>';
@@ -3367,11 +3372,11 @@ $('svGo').onclick=async()=>{
   }
   if(svEdit){await api('/admin/servers/'+svEdit,'PATCH',{name:name||meta[1]+' Server',body,type:'config',pub,country,flag:meta[0],countryName:meta[1]});svEdit=null;was='افزودن و انتشار در برنامه'}
   else await api('/admin/servers','POST',{name:name||meta[1]+' Server',body,type:'config',pub,country,flag:meta[0],countryName:meta[1]});
-  $('svName').value='';$('svBody').value='';$('svPub').checked=true;await svRefresh();toast('سرور ذخیره شد؛ در صورت انتشار، برنامه‌ها خودکار دریافت می‌کنند.')
+  $('svName').value='';$('svBody').value='';$('svPub').checked=true;await autoPublish();await svRefresh();toast('سرور ذخیره شد؛ برای ارسال به برنامه‌ها «انتشار» را بزن.')
  }catch(e){toast(e.message)}
  finally{btn.disabled=false;btn.textContent=was}
 };
-$('svPublishAll').onclick=async()=>{const b=$('svPublishAll');b.disabled=true;try{await api('/admin/publish','POST',{});await svRefresh();toast('تغییرات منتشر شد؛ برنامه‌ها حداکثر در نوبت دریافت خودکار بعدی آن را می‌گیرند.')}catch(e){toast(e.message)}finally{b.disabled=false}};
+$('svPublishAll').onclick=async()=>{await publishNow();return;const b=$('svPublishAll');b.disabled=true;try{const r=await api('/admin/publish','POST',{});await svRefresh();toast(r.github&&r.github.ok?'منتشر شد و در گیت‌هاب ذخیره شد.':'منتشر شد ولی گیت‌هاب خطا داد: '+((r.github&&(r.github.error||r.github.status))||'نامعلوم'))}catch(e){toast(e.message)}finally{b.disabled=false}};
 $('svPick').onchange=()=>{
  const sv=servers.find(x=>x.id===$('svPick').value);if(!sv)return;
  $('name').value=sv.name||'';$('body').value=sv.body;
@@ -3572,17 +3577,18 @@ const flag=(p,c)=>{if(c.length===2)E('img',p,{className:'f',src:'https://flagcdn
 async function servers(){const {servers:l}=await api('/admin/servers');body.textContent='';
  const a=card('افزودن سرور'),cc=E('select',a);for(const k in CC)E('option',cc,{value:k,textContent:CC[k]});const v=E('select',a);E('option',v,{value:'',textContent:'عمومی'});E('option',v,{value:'1',textContent:'اختصاصی 🔒'});
  const t=E('textarea',a,{placeholder:'هر خط یک کانفیگ',rows:3,dir:'ltr'});t.style.width='95%';
- btn(a,'افزودن و انتشار',async()=>{for(const line of t.value.split('\n').map(x=>x.trim()).filter(Boolean))await api('/admin/servers','POST',{body:line,type:'config',pub:true,vip:!!v.value,country:cc.value,countryName:CC[cc.value],name:CC[cc.value],flag:String.fromCodePoint(...[...cc.value.toUpperCase()].map(x=>x.charCodeAt(0)+127397))});await servers()});
+ btn(a,'افزودن (ذخیره)',async()=>{for(const line of t.value.split('\n').map(x=>x.trim()).filter(Boolean))await api('/admin/servers','POST',{body:line,type:'config',pub:true,vip:!!v.value,country:cc.value,countryName:CC[cc.value],name:CC[cc.value],flag:String.fromCodePoint(...[...cc.value.toUpperCase()].map(x=>x.charCodeAt(0)+127397))});await autoPublish();toast('سرور ذخیره شد؛ برای ارسال به برنامه‌ها «انتشار» را بزن.');await servers()});
  const top=card('سرورهای ذخیره‌شده'),tests=[],real=[];btn(top,'تست پینگ همه',async()=>{for(const f of tests)await f()});btn(top,'تست واقعی همه',async()=>{for(const f of real)await f()});
  const g={};for(const s of l)(g[s.country]??=[]).push(s);
  for(const k in g){const d=E('details',top),h=E('summary',d);flag(h,k);E('b',h,{textContent:(CC[k]||'Other')+' ('+g[k].length+')'});
   g[k].forEach((s,i)=>{const r=E('div',d);E('span',r,{textContent:(CC[k]||'Other')+' '+(i+1)+(s.vip?' 🔒':'')+' ',dir:'ltr'});const o=E('small',r);
    const test=key=>async()=>{const j=await api('/admin/ping?id='+s.id),x=j[key];o.textContent=!x?'بدون گزارش':(x.ok??x.online)?'✅ '+(x.ms||'')+' ms':'❌'};
    tests.push(test('tcp'));real.push(test('app'));btn(r,'پینگ',test('tcp'));btn(r,'واقعی',test('app'));
-   btn(r,s.vip?'عمومی کن':'قفل کن',async()=>{const next=s.vip?false:confirm('سرور به «اختصاصی» (قفل) منتقل شود؟\nOK = اختصاصی · Cancel = عمومی');await api('/admin/servers/'+s.id,'PATCH',{vip:next});await servers()});
+   btn(r,s.vip?'عمومی کن':'قفل کن',async()=>{const next=s.vip?false:confirm('سرور به «اختصاصی» (قفل) منتقل شود؟\nOK = اختصاصی · Cancel = عمومی');await api('/admin/servers/'+s.id,'PATCH',{vip:next});await autoPublish();await servers()});
    btn(r,'ویرایش',async()=>{if(r.lastChild.className==='ed'){r.lastChild.remove();return}const b=E('div',r,{className:'ed'}),cc=E('select',b);for(const c in CC)E('option',cc,{value:c,textContent:CC[c]});cc.value=s.country;const t=E('textarea',b,{value:s.body,rows:4,dir:'ltr'});t.style.width='95%';
-    btn(b,'ذخیره',async()=>{const c=cc.value;await api('/admin/servers/'+s.id,'PATCH',{body:t.value.trim(),country:c,countryName:CC[c],name:CC[c],flag:String.fromCodePoint(...[...c.toUpperCase()].map(x=>x.charCodeAt(0)+127397))});await servers()})});
-   btn(r,'حذف',async()=>{if(confirm('حذف شود؟')){await api('/admin/servers/'+s.id,'DELETE');await servers()}})})}}
+    btn(b,'ذخیره',async()=>{const c=cc.value;await api('/admin/servers/'+s.id,'PATCH',{body:t.value.trim(),country:c,countryName:CC[c],name:CC[c],flag:String.fromCodePoint(...[...c.toUpperCase()].map(x=>x.charCodeAt(0)+127397))});await autoPublish();await servers()})});
+   btn(r,'حذف',async()=>{if(confirm('حذف شود؟')){await api('/admin/servers/'+s.id,'DELETE');await autoPublish();await servers()}})})}
+ setTimeout(async()=>{for(const f of tests){try{await f()}catch(e){}}},50)}
 async function ads(){const {ads:l}=await api('/admin/ads');body.textContent='';const c=card('تبلیغ‌ساز — با موس بکش');
  const pick=E('select',c);E('option',pick,{value:'',textContent:'تبلیغ جدید'});for(const a of l.filter(a=>a.adStatus!=='deleted'))E('option',pick,{value:a.id,textContent:a.adName||a.id});
  const inp=(ph,type='text')=>E('input',c,{placeholder:ph,type});const name=inp('عنوان'),txt=inp('متن'),bt=inp('متن دکمه'),link=inp('لینک'),img=inp('آدرس عکس'),vid=inp('آدرس فیلم');
