@@ -3712,8 +3712,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('#connect,#svConn
 <script>(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent==='🔄 بروزرسانی لیست');if(!b)return;const info=b.nextElementSibling;
 const box=document.createElement('div');box.id='mvGh';info.after(box);
 b.onclick=async()=>{b.disabled=true;b.classList.add('mvload');box.textContent='';info.textContent='در حال خواندن فایل گیت‌هاب…';
-try{const r=await fetch('https://raw.githubusercontent.com/mobin-ict/v2ray03/main/public/config.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('فایل گیت‌هاب خوانده نشد ('+r.status+')');
-const list=(await r.json()).servers||[];let on=0,off=0,gone=0,done=0;
+try{const t=Date.now();let r,src='مستقیم از گیت‌هاب';
+try{r=await fetch('https://api.github.com/repos/mobin-ict/v2ray03/contents/public/config.json?ref=main&t='+t,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}})}catch(e){r=null}
+if(!r||!r.ok){src='از کش گیت‌هاب (ممکن است تا ۵ دقیقه قدیمی باشد)';r=await fetch('https://raw.githubusercontent.com/mobin-ict/v2ray03/main/public/config.json?t='+t,{cache:'no-store'})}
+if(!r.ok)throw Error('فایل گیت‌هاب خوانده نشد ('+r.status+')');
+const feed=await r.json(),list=feed.servers||[];
+const head=document.createElement('p');head.textContent=src+' · آخرین انتشار: '+new Date(feed.updatedAt).toLocaleString('fa-IR')+' · دریافت: '+new Date().toLocaleTimeString('fa-IR');box.append(head);
+let on=0,off=0,gone=0,done=0;
 const rows=list.map((s,i)=>{const d=document.createElement('div'),n=document.createElement('span'),st=document.createElement('b');n.textContent=(i+1)+'. '+(s.flag||'')+' '+(s.name||'بدون نام');st.textContent='…';d.append(n,st);box.append(d);return{s,st}});
 const cache={};const one=async({s,st})=>{try{cache[s.id]=cache[s.id]||api('/admin/ping?id='+encodeURIComponent(s.id));const t=(await cache[s.id]).tcp;if(t.ok){on++;st.textContent='🟢 '+t.ms+' ms'}else{off++;st.textContent='🔴 پاسخ نداد'}}
  catch(e){if(/not found|پیدا نشد/i.test(e.message)){gone++;st.textContent='🗑 در پنل نیست'}else{off++;st.textContent='⚠️ '+e.message}}
