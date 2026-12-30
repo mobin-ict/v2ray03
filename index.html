@@ -3643,7 +3643,7 @@ const professionalEntry=E('button',serverSection||document.body,{id:'pxo',textCo
 professionalEntry.type='button';
 professionalEntry.style.cssText='display:block;width:100%;margin:14px 0;padding:14px;border-radius:14px;border:1px solid #8b5cf6;background:linear-gradient(110deg,#6d28d9,#0891b2);color:white;font-weight:800;font-size:14px;cursor:pointer';
 
-document.addEventListener('click',e=>{if(e.target.closest('[data-n="svlist"]')&&S().url&&S().token){e.preventDefault();e.stopImmediatePropagation();open()}},true);
+
 const dash=document.getElementById('dashboardView'),pv=E('div',null,{className:'pv'});dash.prepend(pv);
 E('style',document.head,{textContent:'.server-live-list{display:none!important}.pv{border:1px solid #8884;border-radius:16px;padding:12px;margin:12px 0}.pv summary{cursor:pointer;padding:8px}.pv img{width:22px;margin:0 6px;vertical-align:middle}.pv div{padding:4px 28px}'});
 let last='';async function preview(){if(document.hidden||dash.hidden)return;try{const {servers:l}=await api('/admin/servers/status'),sig=JSON.stringify(l);if(sig===last)return;last=sig;
@@ -3726,5 +3726,72 @@ const cache={};const one=async({s,st})=>{try{cache[s.id]=cache[s.id]||api('/admi
 let next=0;await Promise.all(Array.from({length:5},async()=>{while(next<rows.length)await one(rows[next++])}));
 if(!list.length)info.textContent='در گیت‌هاب هیچ سروری نیست.'}
 catch(e){info.textContent='خطا: '+e.message}finally{b.disabled=false;b.classList.remove('mvload')}};
+})();</script>
+<script>(()=>{const f=window.mbFetch,rx=/^\s*(vless|vmess|trojan|ss|ssr|hysteria2?|hy2|tuic|wireguard|socks5?):\/\/\S|^\s*(C3-|MV2|MVS)/i;if(!f)return;window.mbFetch=function(u,o,...r){
+if(o&&/^(POST|PATCH)$/i.test(o.method||'')&&/\/admin\/servers(\/[^/?]+)?$/.test(String(u))&&typeof o.body==='string'){let b;try{b=JSON.parse(o.body)}catch{}
+if(b&&typeof b.body==='string'&&b.type!=='sub'){const lines=b.body.split(/\r?\n/),good=lines.filter(l=>rx.test(l));
+if(!good.length)return Promise.resolve(new Response(JSON.stringify({error:'هیچ کانفیگ معتبری در متن نیست'}),{status:400}));
+const skipped=lines.filter(l=>l.trim()).length-good.length;if(skipped)setTimeout(()=>toast(skipped+' خط غیرکانفیگ نادیده گرفته شد'),900);b.body=good.join('\n');o={...o,body:JSON.stringify(b)}}}
+return f.call(this,u,o,...r)}})();</script>
+<style>
+#mvSrv{direction:rtl}#mvSrv .box,#mvSrv .it{background:#8881;border:1px solid #8883;border-radius:18px;padding:14px;margin:10px 0}
+#mvSrv input,#mvSrv select,#mvSrv textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid #5ce1e655;background:#0b1525;color:#eef6ff;font:inherit}
+#mvSrv textarea{direction:ltr;min-height:80px}#mvSrv .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+#mvSrv button{width:auto;padding:8px 14px;border-radius:12px;border:1px solid #5ce1e655;background:#13253a;color:#eef6ff;cursor:pointer;font:inherit;margin:0}
+#mvSrv button.pri{background:linear-gradient(110deg,#22c7c9,#7c6cf6);border:0;color:#061019;font-weight:800}
+#mvSrv button.bad{border-color:#ff6b6b88;color:#ff9a9a}#mvSrv .hd{display:grid;grid-template-columns:40px 1fr 140px;gap:8px;align-items:center}
+#mvSrv .fl{width:36px;height:36px;border-radius:50%;object-fit:cover}#mvSrv .st{font-size:12px;opacity:.85;margin-inline-start:auto}
+#mvSrv .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}#mvSrv summary{cursor:pointer;margin-top:8px;opacity:.8}
+</style>
+<script>(()=>{
+const sec=document.querySelector('section[data-v="svlist"]');if(!sec)return;
+const E=(t,p,o={})=>{const e=Object.assign(document.createElement(t),o);p&&p.append(e);return e};
+const CC={tr:'Turkey',de:'Germany',nl:'Netherlands',fi:'Finland',fr:'France',gb:'United Kingdom',us:'United States',ca:'Canada',se:'Sweden',ae:'United Arab Emirates',ru:'Russia',jp:'Japan',sg:'Singapore',ir:'Iran',other:'Other'};
+const flag=c=>c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(x=>x.charCodeAt(0)+127397)):'🌐';
+const meta=c=>({country:c,countryName:CC[c]||'Other',flag:flag(c)});
+const root=E('div',null,{id:'mvSrv'});sec.prepend(root);
+const keep=[...sec.querySelectorAll('button')].find(b=>b.textContent==='🔄 بروزرسانی لیست'),pro=document.getElementById('pxo');
+const countries=(p,val)=>{const s=E('select',p);for(const k in CC)E('option',s,{value:k,textContent:flag(k)+' '+CC[k]});s.value=CC[val]?val:'other';return s};
+const btn=(p,t,f,c='')=>E('button',p,{type:'button',textContent:t,className:c,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await f(b)}catch(x){toast(x.message)}finally{b.disabled=false}}});
+E('h2',root,{textContent:'مدیریت سرورها'});
+const top=E('div',root,{className:'box'}),sum=E('b',top),tb=E('div',top,{className:'bar'});
+const add=E('div',root,{className:'box'});E('h3',add,{textContent:'➕ افزودن سرور'});
+const two=E('div',add,{className:'two'}),nm=E('input',two,{placeholder:'اسم (اختیاری)'}),ac=countries(two,'de'),ta=E('textarea',add,{placeholder:'هر خط یک کانفیگ'}),ab=E('div',add,{className:'bar'});
+const search=E('input',root,{placeholder:'🔎 جستجو در اسم، کشور یا کانفیگ'});
+const list=E('div',root);
+const gh=E('div',root,{className:'box'});E('h3',gh,{textContent:'وضعیت فایل گیت‌هاب'});
+if(keep){const info=keep.nextElementSibling,out=document.getElementById('mvGh');gh.append(keep,info,out)}
+if(pro){pro.textContent='✦ ابزارها: تبلیغ‌ساز، کاربران، اشتراک';root.append(pro)}
+for(const c of [...sec.children])if(c!==root)c.style.display='none';
+let servers=[],pending=false,items=[];
+const dirty=()=>{pending=true;draw()};
+const save=async(sv,body)=>{const r=await api('/admin/servers/'+sv.id,'PATCH',body);Object.assign(sv,r.server||body);dirty();toast('ذخیره شد؛ «انتشار» را بزن')};
+const ping=async(sv,st)=>{st.textContent='در حال تست…';try{const t=(await api('/admin/ping?id='+encodeURIComponent(sv.id))).tcp;sv._st=t.ok?'🟢 '+t.ms+' ms':'🔴 پاسخ نداد'}catch(e){sv._st='⚠️ '+e.message}st.textContent=sv._st};
+const draw=()=>{list.textContent='';items=[];const q=search.value.trim().toLowerCase();
+ sum.textContent=servers.length.toLocaleString('fa-IR')+' سرور'+(pending?' · تغییر منتشرنشده داری':'');
+ for(const sv of servers){if(q&&!(sv.name+' '+sv.countryName+' '+sv.body).toLowerCase().includes(q))continue;
+  const it=E('div',list,{className:'it'}),hd=E('div',it,{className:'hd'});
+  if((sv.country||'').length===2)E('img',hd,{className:'fl',src:'https://flagcdn.com/w80/'+sv.country+'.png',alt:sv.country});else E('span',hd,{textContent:'🌐'});
+  const n=E('input',hd,{value:sv.name||'',title:'اسم سرور',onchange:()=>save(sv,{name:n.value.trim()||'Server'}).catch(e=>toast(e.message))});
+  const c=countries(hd,sv.country);c.onchange=()=>save(sv,meta(c.value)).catch(e=>toast(e.message));
+  const bar=E('div',it,{className:'bar'}),st=E('span',null,{className:'st',textContent:sv._st||''});
+  btn(bar,'تست',()=>ping(sv,st));
+  btn(bar,sv.off?'⏸ خاموش':'✅ روشن',()=>save(sv,{off:!sv.off}));
+  btn(bar,sv.vip?'🔒 اختصاصی':'🌍 عمومی',()=>save(sv,{vip:!sv.vip}));
+  btn(bar,'کپی',async()=>{await navigator.clipboard.writeText(sv.body);toast('کپی شد')});
+  btn(bar,'حذف',async()=>{if(!confirm('«'+sv.name+'» حذف شود؟'))return;await api('/admin/servers/'+sv.id,'DELETE');servers=servers.filter(x=>x!==sv);dirty()},'bad');
+  bar.append(st);items.push([sv,st]);
+  const d=E('details',it);E('summary',d,{textContent:'ویرایش کانفیگ'});const t=E('textarea',d,{value:sv.body||''});btn(E('div',d,{className:'bar'}),'ذخیره کانفیگ',()=>save(sv,{body:t.value.trim()}))}
+ if(!list.children.length)E('p',list,{textContent:'سروری نیست.'})};
+const load=async()=>{sum.textContent='در حال دریافت…';try{servers=(await api('/admin/servers')).servers||[];draw()}catch(e){sum.textContent=e.message}};
+btn(tb,'🚀 انتشار',async()=>{const r=await api('/admin/publish','POST',{});if(r.github&&!r.github.ok)throw Error('گیت‌هاب خطا داد: '+(r.github.error||r.github.status));pending=false;draw();toast('منتشر شد ✅')},'pri');
+btn(tb,'🔄 تازه‌سازی',load);
+btn(tb,'📶 تست همه',async()=>{let i=0;const q=items.slice();await Promise.all(Array.from({length:5},async()=>{while(i<q.length){const[s,st]=q[i++];await ping(s,st)}}))});
+btn(ab,'ذخیره سرورها',async()=>{const lines=ta.value.split(/\r?\n/).map(x=>x.trim()).filter(x=>/^(vless|vmess|trojan|ss|ssr|hysteria2?|hy2|tuic|wireguard|socks5?):\/\/\S|^(C3-|MV2|MVS)/i.test(x));
+ if(!lines.length)throw Error('هیچ کانفیگ معتبری در متن نیست');const base=nm.value.trim()||CC[ac.value];let k=0;
+ for(const line of lines){k++;await api('/admin/servers','POST',{body:line,type:'config',pub:true,vip:false,name:lines.length>1?base+' '+k:base,...meta(ac.value)})}
+ ta.value='';nm.value='';pending=true;await load();toast(k+' سرور ذخیره شد؛ «انتشار» را بزن')},'pri');
+search.oninput=draw;
+document.addEventListener('click',e=>{if(e.target.closest('#nav [data-n="svlist"]'))setTimeout(load,200)});
 })();</script>
 </body></html>
