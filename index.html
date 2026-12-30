@@ -494,7 +494,8 @@ img,video{max-width:100%;height:auto}
  .ads-layout{grid-template-columns:minmax(0,1fr)!important}
 }
 </style>
-<style>#toast{z-index:100000;top:80px}</style></head><body><main>
+<style>#toast{z-index:100000;top:80px}</style><style>#toast:not(.show){opacity:0!important;visibility:hidden!important;pointer-events:none}</style>
+</head><body><main>
 <header>
 <button type="button" id="menuToggle" class="menu-toggle" aria-label="باز کردن منو">☰</button><div class="logo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><div><h1>مدیریت کلید</h1><small>PRIVATE KEY MANAGEMENT • MOBIN VPN</small></div><button id="logout" type="button" title="پاک‌کردن نشست مدیریتی">خروج امن</button><span id="net">سرور وصل نیست</span></header>
 <div id="sessionHint" style="margin:-10px 4px 14px">پنل خصوصی Mobin · توکن مدیریت فقط در نشست فعلی مرورگر نگهداری می‌شود.</div>
@@ -3526,7 +3527,7 @@ function mvTrash(){let t=$('adTrash');if(!t){t=document.createElement('div');t.i
  $('adImport').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;for(let a of arr)await api('/admin/ads','POST',a);await load();notify('کمپین‌ها وارد شدند')}catch{notify('ورود ناموفق بود؛ ساختار فایل یا اتصال Worker را بررسی کن')}e.target.value=''};
  async function upload(inputId,targetId,kind){let f=$(inputId).files[0];if(!f)return;let max=kind==='video'?80*1024*1024:8*1024*1024;if(f.size>max)return notify('حجم فایل از حد مجاز بیشتر است');let state=$('adUploadState');state.textContent='در حال آپلود…';try{let s=token();if(!s.url||!s.token)throw Error('اتصال Worker برقرار نیست');let fd=new FormData();fd.append('file',f);fd.append('kind',kind);let r=await fetch(s.url.replace(/\/$/,'')+'/admin/media',{method:'POST',headers:{authorization:'Bearer '+s.token},body:fd});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'خطای '+r.status);if(![$('adImageFile').files[0],$('adVideoFile').files[0]].includes(f))return;$(targetId).value=d.url;preview();state.textContent='آپلود شد: '+f.name;notify('رسانه آپلود و لینک ثبت شد')}catch(e){state.textContent='آپلود ناموفق: '+e.message;notify('آپلود انجام نشد؛ '+e.message)}}
  for(const [fi,url,txt] of [['adImageFile','adImage','حذف تصویر'],['adVideoFile','adVideo','حذف ویدیو']]){const b=document.createElement('button');b.type='button';b.className='ad-rm';b.textContent='🗑 '+txt;b.onclick=()=>{$(fi).value='';$(url).value='';$('adUploadState').textContent='حذف شد؛ برای اعمال، کمپین را ذخیره کن.';preview()};$(fi).closest('label').after(b)}
- async function loadMedia(){try{const d=await api('/admin/media');const box=$('adMediaLibrary');if(!box)return;box.innerHTML=(d.media||[]).length?(d.media||[]).map(m=>`<div class="ad-trow"><div><b>${esc(m.key)}</b><small>${m.size?Math.round(m.size/1024)+' KB':'حجم ثبت نشده'} · ${m.uploaded?new Date(m.uploaded).toLocaleDateString('fa-IR'):''}</small></div><div class="acts"><button type="button" data-media-use="${esc(m.url)}">استفاده</button><button type="button" class="ad-danger" data-media-del="${esc(m.key)}">حذف</button></div></div>`).join(''):'هنوز رسانه‌ای ثبت نشده است.'}catch(e){if(token().url)notify('کتابخانه رسانه: '+e.message)}}
+ async function loadMedia(){try{const d=await api('/admin/media');const box=$('adMediaLibrary');if(!box)return;box.innerHTML=(d.media||[]).length?(d.media||[]).map(m=>`<div class="ad-trow"><div><b>${esc(m.key)}</b><small>${m.size?Math.round(m.size/1024)+' KB':'حجم ثبت نشده'} · ${m.uploaded?new Date(m.uploaded).toLocaleDateString('fa-IR'):''}</small></div><div class="acts"><button type="button" data-media-use="${esc(m.url)}">استفاده</button><button type="button" class="ad-danger" data-media-del="${esc(m.key)}">حذف</button></div></div>`).join(''):'هنوز رسانه‌ای ثبت نشده است.'}catch(e){const box=$('adMediaLibrary');if(box)box.textContent='کتابخانه رسانه در دسترس نیست: '+e.message}}
  $('adMediaReload')?.addEventListener('click',loadMedia);$('adMediaLibrary')?.addEventListener('click',async e=>{const use=e.target.closest('[data-media-use]'),del=e.target.closest('[data-media-del]');if(use){const u=use.dataset.mediaUse;const target=prompt('لینک رسانه در کدام فیلد قرار بگیرد؟ image یا video','image');if(target==='image'){$('adImage').value=u;preview()}else if(target==='video'){$('adVideo').value=u;preview()}}if(del){const key=del.dataset.mediaDel;if(!confirm('این فایل رسانه حذف شود؟'))return;try{await api('/admin/media/'+encodeURIComponent(key),'DELETE');await loadMedia();notify('رسانه حذف شد')}catch(err){notify(err.message)}}});
 $('adImageFile').onchange=()=>upload('adImageFile','adImage','image');$('adVideoFile').onchange=()=>upload('adVideoFile','adVideo','video');
  window.addEventListener('mobin:ads-refresh',load);draw();preview();load();loadMedia();
@@ -3694,4 +3695,17 @@ catch(e){out.textContent='خطا: '+e.message}finally{btn.disabled=false}};
 const make=()=>{const b=document.createElement('button');b.type='button';b.className='go';b.textContent='🔄 بروزرسانی آمار';const o=document.createElement('p');o.className='note';o.style.whiteSpace='pre-line';b.onclick=()=>mvAdStats(b,o);return[b,o]};
 const list=document.getElementById('adList');if(list)list.before(...make());
 window.mvAdMake=make;})();</script>
+<style>@keyframes mvspin{to{transform:rotate(360deg)}}#mvRe{width:auto;min-width:38px;height:38px;border-radius:50%;border:1px solid #5ce1e6;background:#13253a;color:#edfdff;cursor:pointer;font-size:17px;padding:0}#mvRe.busy span{display:inline-block;animation:mvspin .8s linear infinite}
+.mvload::before{content:'';display:inline-block;width:14px;height:14px;margin-inline-end:8px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;vertical-align:-2px;animation:mvspin .7s linear infinite}</style>
+<script>(()=>{const net=document.getElementById('net');if(!net)return;
+const re=document.createElement('button');re.id='mvRe';re.type='button';re.title='بررسی اتصال به Worker';re.innerHTML='<span>🔄</span>';net.after(re);
+let busy=false;
+const check=async btn=>{if(busy)return;busy=true;re.classList.add('busy');let label;if(btn){label=btn.textContent;btn.textContent='در حال تلاش برای اتصال…';btn.classList.add('mvload');btn.disabled=true}
+ net.textContent='در حال بررسی…';net.className='';
+ try{await api('/admin/health');net.textContent='● سرور وصل است';net.className='on';toast('به Worker وصل است ✅')}
+ catch(e){net.textContent='سرور وصل نیست';toast('وصل نشد: '+(/fetch|network|abort|نرسید/i.test(e.message)?'Worker در دسترس نیست. آدرس و اینترنت را بررسی کن.':/401|unauthorized/i.test(e.message)?'رمز ADMIN اشتباه است.':e.message))}
+ finally{busy=false;re.classList.remove('busy');if(btn){btn.textContent=label;btn.classList.remove('mvload');btn.disabled=false}}};
+re.onclick=()=>check();
+document.addEventListener('click',e=>{const b=e.target.closest('#connect,#svConn button');if(b)setTimeout(()=>check(b),300)});
+})();</script>
 </body></html>
