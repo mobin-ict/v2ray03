@@ -3046,6 +3046,13 @@ var qrcode = function() {
 }));
 </script>
 <script>
+/* کانفیگ‌ها را از داخل متن پیدا می‌کند و متن اضافه را کنار می‌گذارد */
+window.mvCfg=t=>String(t).split(/\r?\n/)
+ .flatMap(l=>l.split(/(?<![a-z0-9])(?=(?:vless|vmess|trojan|ssr?|hysteria2?|hy2|tuic|wireguard|socks5?):\/\/)/i))
+ .map(x=>x.trim()).filter(x=>/^(?:vless|vmess|trojan|ssr?|hysteria2?|hy2|tuic|wireguard|socks5?):\/\/\S|^(?:C3-|MV2|MVS)/i.test(x))
+ .map(x=>x.includes('#')?x:x.split(/\s/)[0]);
+</script>
+<script>
 const K={
  sec:'fa0f1ce5a7ae10f9d49da75516cd8331c670846452571cb8',
  A:'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
@@ -3289,7 +3296,7 @@ function previewSub(urls){
 }
 $('go').onclick=async()=>{
  const u=+$('unit').value,n=+$('num').value;if(u&&!(n>0))return toast('مدت اعتبار درست نیست');
- let lines=$('body').value.split('\n').map(x=>x.trim()).filter(Boolean);const re=type==='sub'?/^https:\/\/\S+$/i:/^(vless|vmess|trojan|ss):\/\/\S+$/i;
+ let lines=type==='sub'?$('body').value.split('\n').map(x=>x.trim()).filter(Boolean):mvCfg($('body').value).filter(x=>/^(vless|vmess|trojan|ss):/i.test(x));const re=type==='sub'?/^https:\/\/\S+$/i:/^(vless|vmess|trojan|ss):\/\/\S+$/i;
  if(!lines.length||!lines.every(x=>re.test(x)))return toast(type==='sub'?'لینک باید https باشد':'هر خط باید vless / vmess / trojan / ss باشد');
  if(type==='sub'&&kind==='long'){
   try{lines=await previewSub(lines)}catch(e){return toast(e.message)}
@@ -3323,7 +3330,7 @@ $('connect').onclick=async()=>{const url=$('url').value.trim().replace(/\/+$/,''
 const svGate=ok=>{$('svConn').hidden=ok};
 $('svLink').onclick=async()=>{const url=$('svUrl').value.trim().replace(/\/+$/,'');if(!/^https?:\/\/\S+$/.test(url))return toast('آدرس سرور درست نیست');srv={url,token:$('svTok').value.trim()};MBS.setItem('mobin-server',JSON.stringify(srv));$('url').value=url;$('token').value=srv.token;const ok=await refresh(true);svGate(ok);if(!ok)$('svConn').scrollIntoView()};
 $('svUrl').value=srv.url;$('svTok').value=srv.token;svGate(!!srv.url);
-hint();draw();refresh().then(svGate);
+hint();draw();svRefresh();
 
 let servers=[],svType='config',svEdit=null;
 function svDraw(){
@@ -3385,7 +3392,7 @@ $('svGo').onclick=async()=>{
    }catch{}
    if(!name)try{name=new URL(body).hostname}catch{}
   }else if(!name&&svType==='config'){
-   name=dec(body.split('\n')[0].split('#')[1]||'')
+   name=dec((mvCfg(body)[0]||'').split('#')[1]||'')
   }
   if(svEdit){await api('/admin/servers/'+svEdit,'PATCH',{name:name||meta[1]+' Server',body,type:'config',pub,country,flag:meta[0],countryName:meta[1]});svEdit=null;was='افزودن و انتشار در برنامه'}
   else await api('/admin/servers','POST',{name:name||meta[1]+' Server',body,type:'config',pub,country,flag:meta[0],countryName:meta[1]});
@@ -3530,7 +3537,8 @@ function mvTrash(){let t=$('adTrash');if(!t){t=document.createElement('div');t.i
  async function loadMedia(){try{const d=await api('/admin/media');const box=$('adMediaLibrary');if(!box)return;box.innerHTML=(d.media||[]).length?(d.media||[]).map(m=>`<div class="ad-trow"><div><b>${esc(m.key)}</b><small>${m.size?Math.round(m.size/1024)+' KB':'حجم ثبت نشده'} · ${m.uploaded?new Date(m.uploaded).toLocaleDateString('fa-IR'):''}</small></div><div class="acts"><button type="button" data-media-use="${esc(m.url)}">استفاده</button><button type="button" class="ad-danger" data-media-del="${esc(m.key)}">حذف</button></div></div>`).join(''):'هنوز رسانه‌ای ثبت نشده است.'}catch(e){const box=$('adMediaLibrary');if(box)box.textContent='کتابخانه رسانه در دسترس نیست: '+e.message}}
  $('adMediaReload')?.addEventListener('click',loadMedia);$('adMediaLibrary')?.addEventListener('click',async e=>{const use=e.target.closest('[data-media-use]'),del=e.target.closest('[data-media-del]');if(use){const u=use.dataset.mediaUse;const target=prompt('لینک رسانه در کدام فیلد قرار بگیرد؟ image یا video','image');if(target==='image'){$('adImage').value=u;preview()}else if(target==='video'){$('adVideo').value=u;preview()}}if(del){const key=del.dataset.mediaDel;if(!confirm('این فایل رسانه حذف شود؟'))return;try{await api('/admin/media/'+encodeURIComponent(key),'DELETE');await loadMedia();notify('رسانه حذف شد')}catch(err){notify(err.message)}}});
 $('adImageFile').onchange=()=>upload('adImageFile','adImage','image');$('adVideoFile').onchange=()=>upload('adVideoFile','adVideo','video');
- window.addEventListener('mobin:ads-refresh',load);draw();preview();load();loadMedia();
+ window.addEventListener('mobin:ads-refresh',load);draw();preview();
+{const r=document.createElement('button');r.type='button';r.className='go';r.textContent='🔄 دریافت تبلیغ‌ها و رسانه';r.onclick=()=>{load();loadMedia()};$('adList').before(r)}
 })();
 </script>
 <script id="mobin-v3-runtime">
@@ -3538,7 +3546,7 @@ $('adImageFile').onchange=()=>upload('adImageFile','adImage','image');$('adVideo
  $('menuToggle').onclick=()=>document.body.classList.toggle('menu-open');$('appSidebar').addEventListener('click',e=>{if(e.target.closest('button[data-n]'))document.body.classList.remove('menu-open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu-open')});
  async function stats(){try{let d=await api('/admin/stats');$('statInstalls').textContent=Number(d.installs||0).toLocaleString('fa-IR');$('statActive').textContent=Number(d.active24h||0).toLocaleString('fa-IR');$('statLive').textContent=Number(d.online5m||0).toLocaleString('fa-IR');$('statImpressions').textContent=Number(d.impressions||0).toLocaleString('fa-IR');$('statsNote').textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR')+' · داده از Worker';}catch(e){$('statsNote').textContent='آمار هنوز به Worker متصل نیست یا نسخه Worker قدیمی است: '+e.message}}
  async function servers(){try{let d=await api('/admin/servers/status');let arr=d.servers||[];$('serverLiveList').innerHTML=arr.length?arr.map(s=>{let fresh=s.check&&Date.now()-s.check.checkedAt<300000,real=fresh?(s.check.online?'آنلاین طبق گزارش APK':'آفلاین طبق گزارش APK'):'هنوز گزارشی از APK نرسیده';let live=fresh&&s.check.online;return `<div class="server-live-item"><b>${s.flag||'🌐'} ${String(s.countryName||'').replace(/[&<>]/g,'')} · ${String(s.name||'Unnamed').replace(/[&<>]/g,'')}</b><small>${s.published?'منتشرشده برای برنامه':'منتشر نشده / غیرفعال'}</small><div class="live-state ${live?'':'off'}">● ${real}</div></div>`}).join(''):'<p class="note">سروری ثبت نشده است.</p>'}catch(e){$('serverLiveList').textContent='وضعیت سرورها در دسترس نیست: '+e.message}}
- $('statsReload').onclick=stats;$('serverStatusReload').onclick=servers;const oldGo=window.go;document.querySelectorAll('#nav [data-n]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.n==='dashboard'){stats();servers()}if(b.dataset.n==='svlist')servers()}));setTimeout(()=>{stats();servers()},900);
+ $('statsReload').onclick=stats;$('serverStatusReload').onclick=servers;const oldGo=window.go;document.querySelectorAll('#nav [data-n]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.n==='svlist')servers()}));
 })();
 </script>
 <script>(()=>{const nav=document.getElementById('nav'),anchor=document.querySelector('section[data-v="ads"]');if(!nav||!anchor)return;
@@ -3553,12 +3561,12 @@ const msg=el('p',view,{id:'hkMsg'});const say=t=>msg.textContent=t;
 const w=card('وبهوک');const url=el('input',w,{type:'url',id:'hkUrl',placeholder:'https://example.com/hook'});
 const onL=el('label',w,{textContent:' فعال'}),on=el('input',null,{type:'checkbox',id:'hkOn'});onL.prepend(on);
 const evBox=el('div',w),acts=el('div',w),secret=el('code',w),log=el('div',w);
-let boxes=[];
-async function loadHook(){const d=await api('/admin/webhook');url.value=d.url;on.checked=d.enabled;evBox.textContent='';
+let boxes=[],loaded=false;
+async function loadHook(){const d=await api('/admin/webhook');loaded=true;url.value=d.url;on.checked=d.enabled;evBox.textContent='';
  boxes=d.allEvents.map(n=>{const l=el('label',evBox,{textContent:' '+n,style:'display:block;direction:ltr;text-align:right'}),c=el('input',null,{type:'checkbox',value:n,checked:d.events.includes(n)});l.prepend(c);return c});
  log.textContent='';for(const x of d.log.slice(0,8))el('div',log,{className:'r',textContent:x.event+' · '+x.status+' · '+new Date(x.at).toLocaleString('fa-IR')})}
 const run=fn=>async()=>{try{say('…');await fn();if(msg.textContent==='…')say('انجام شد')}catch(e){say(e.message)}};
-const save=rotate=>run(async()=>{const r=await api('/admin/webhook','PUT',{url:url.value.trim(),enabled:on.checked,events:boxes.filter(c=>c.checked).map(c=>c.value),rotateSecret:rotate});secret.textContent=r.secret?'secret: '+r.secret:'';await loadHook()});
+const save=rotate=>run(async()=>{if(!loaded)throw Error('اول «دریافت اطلاعات» را بزن');const r=await api('/admin/webhook','PUT',{url:url.value.trim(),enabled:on.checked,events:boxes.filter(c=>c.checked).map(c=>c.value),rotateSecret:rotate});secret.textContent=r.secret?'secret: '+r.secret:'';await loadHook()});
 el('button',acts,{textContent:'ذخیره',id:'hkSave',onclick:save(false)});el('button',acts,{textContent:'secret جدید',onclick:save(true)});
 el('button',acts,{textContent:'ارسال آزمایشی',onclick:run(async()=>{const r=await api('/admin/webhook/test','POST');await loadHook();say('نتیجه: '+r.status)})});
 const o=card('دستگاه‌های آنلاین'),olist=el('div',o);
@@ -3571,8 +3579,8 @@ async function loadKeys(){const d=await api('/admin/keys');klist.textContent='';
  el('button',r,{textContent:'+۱ گیگ',onclick:patch({addBytes:GB})});el('button',r,{textContent:'+۳۰ روز',onclick:patch({addMinutes:43200})});el('button',r,{textContent:key.off?'فعال':'غیرفعال',onclick:patch({off:!key.off})});el('button',r,{textContent:key.vip?'سرور اختصاصی: دارد':'سرور اختصاصی: ندارد',onclick:patch({vip:!key.vip})})}
  if(!d.keys.length)el('div',klist,{textContent:'کلیدی نیست.'})}
 const all=run(async()=>{await loadHook();await loadOnline();await loadKeys()});
-el('button',view,{textContent:'بازخوانی',onclick:all});
-const show=()=>{document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s!==view);[...nav.children].forEach(x=>x.classList.toggle('sel',x===b));document.body.classList.remove('menu-open');scrollTo(0,0);all()};
+msg.after(el('button',null,{type:'button',textContent:'🔄 دریافت اطلاعات',onclick:all}));
+const show=()=>{document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s!==view);[...nav.children].forEach(x=>x.classList.toggle('sel',x===b));document.body.classList.remove('menu-open');scrollTo(0,0)};
 b.addEventListener('click',e=>{e.stopImmediatePropagation();show()});
 nav.addEventListener('click',e=>{const t=e.target.closest('button[data-n]');if(t&&t!==b){view.hidden=true;b.classList.remove('sel')}},true);
 
@@ -3594,7 +3602,7 @@ async function servers(){const {servers:l}=await api('/admin/servers');body.text
  const a=card('افزودن سرور'),cc=E('select',a);for(const k in CC)E('option',cc,{value:k,textContent:CC[k]});const v=E('select',a);E('option',v,{value:'',textContent:'عمومی'});E('option',v,{value:'1',textContent:'اختصاصی 🔒'});
  const t=E('textarea',a,{placeholder:'هر خط یک کانفیگ',rows:3,dir:'ltr'});t.style.width='95%';
  const addBtn=btn(a,'افزودن (ذخیره)',async()=>{if(window.mbBusy)throw Error('یک عملیات دیگر در حال انجام است');
-  let lines=t.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length)throw Error('کانفیگ خالی است');
+  let lines=mvCfg(t.value);if(!lines.length)throw Error('هیچ کانفیگی پیدا نشد');
   const code=cc.value,vip=!!v.value;window.mbBusy=true;addBtn.disabled=true;
   try{while(lines.length){await api('/admin/servers','POST',{body:lines[0],type:'config',pub:true,vip,country:code,countryName:CC[code],name:CC[code],flag:String.fromCodePoint(...[...code.toUpperCase()].map(x=>x.charCodeAt(0)+127397))});lines.shift();t.value=lines.join('\n');markUnpublished()}}
   finally{window.mbBusy=false;addBtn.disabled=false}
@@ -3612,7 +3620,7 @@ async function servers(){const {servers:l}=await api('/admin/servers');body.text
    btn(r,'ویرایش',async()=>{if(r.lastChild.className==='ed'){r.lastChild.remove();return}const b=E('div',r,{className:'ed'}),cc=E('select',b);for(const c in CC)E('option',cc,{value:c,textContent:CC[c]});cc.value=s.country;const t=E('textarea',b,{value:s.body,rows:4,dir:'ltr'});t.style.width='95%';
     btn(b,'ذخیره',async()=>{const c=cc.value;await api('/admin/servers/'+s.id,'PATCH',{body:t.value.trim(),country:c,countryName:CC[c],name:CC[c],flag:String.fromCodePoint(...[...c.toUpperCase()].map(x=>x.charCodeAt(0)+127397))});await autoPublish();await servers()})});
    btn(r,'حذف',async()=>{if(confirm('حذف شود؟')){await api('/admin/servers/'+s.id,'DELETE');await autoPublish();await servers()}})})}
- setTimeout(async()=>{for(const f of tests){try{await f()}catch(e){}}},50)}
+ }
 async function ads(){const {ads:l}=await api('/admin/ads');body.textContent='';const c=card('تبلیغ‌ساز — با موس بکش');if(window.mvAdMake)c.append(...window.mvAdMake());
  const pick=E('select',c);E('option',pick,{value:'',textContent:'تبلیغ جدید'});for(const a of l.filter(a=>a.adStatus!=='deleted'))E('option',pick,{value:a.id,textContent:a.adName||a.id});
  const inp=(ph,type='text')=>E('input',c,{placeholder:ph,type});const name=inp('عنوان'),txt=inp('متن'),bt=inp('متن دکمه'),link=inp('لینک'),img=inp('آدرس عکس'),vid=inp('آدرس فیلم');
@@ -3651,7 +3659,7 @@ let last='';async function preview(){if(document.hidden||dash.hidden)return;try{
  for(const k in g){const d=E('details',pv,{open:was.has(k)});d.dataset.c=k;const h=E('summary',d);flag(h,k);E('b',h,{textContent:(CC[k]||'Other')+' ('+g[k].length+')'});
   g[k].forEach((x,i)=>E('div',d,{dir:'ltr',textContent:(CC[k]||'Other')+' '+(i+1)+(x.check?(x.check.online?' 🟢':' 🔴'):' ⚪')}))}
  if(!Object.keys(g).length)E('p',pv,{textContent:'سروری منتشر نشده است.'})}catch(e){last='';pv.textContent=e.message}}
-preview();document.getElementById('serverStatusReload').addEventListener('click',preview);document.querySelectorAll('#nav [data-n="dashboard"]').forEach(b=>b.addEventListener('click',()=>setTimeout(preview,0)))})();</script>
+document.getElementById('serverStatusReload').addEventListener('click',preview)})();</script>
 <script>
 (function(){
  const openTools=document.getElementById('mvOpenExistingTools');
@@ -3729,9 +3737,9 @@ catch(e){info.textContent='خطا: '+e.message}finally{b.disabled=false;b.classL
 })();</script>
 <script>(()=>{const f=window.mbFetch,rx=/^\s*(vless|vmess|trojan|ss|ssr|hysteria2?|hy2|tuic|wireguard|socks5?):\/\/\S|^\s*(C3-|MV2|MVS)/i;if(!f)return;window.mbFetch=function(u,o,...r){
 if(o&&/^(POST|PATCH)$/i.test(o.method||'')&&/\/admin\/servers(\/[^/?]+)?$/.test(String(u))&&typeof o.body==='string'){let b;try{b=JSON.parse(o.body)}catch{}
-if(b&&typeof b.body==='string'&&b.type!=='sub'){const lines=b.body.split(/\r?\n/),good=lines.filter(l=>rx.test(l));
+if(b&&typeof b.body==='string'&&b.type!=='sub'){const lines=b.body.split(/\r?\n/),good=mvCfg(b.body);
 if(!good.length)return Promise.resolve(new Response(JSON.stringify({error:'هیچ کانفیگ معتبری در متن نیست'}),{status:400}));
-const skipped=lines.filter(l=>l.trim()).length-good.length;if(skipped)setTimeout(()=>toast(skipped+' خط غیرکانفیگ نادیده گرفته شد'),900);b.body=good.join('\n');o={...o,body:JSON.stringify(b)}}}
+const skipped=lines.filter(l=>l.trim()&&!mvCfg(l).length).length;if(skipped)setTimeout(()=>toast(skipped+' خط غیرکانفیگ نادیده گرفته شد'),900);b.body=good.join('\n');o={...o,body:JSON.stringify(b)}}}
 return f.call(this,u,o,...r)}})();</script>
 <style>
 #mvSrv{direction:rtl}#mvSrv .box,#mvSrv .it{background:#8881;border:1px solid #8883;border-radius:18px;padding:14px;margin:10px 0}
@@ -3787,7 +3795,7 @@ const load=async()=>{sum.textContent='در حال دریافت…';try{servers=(
 btn(tb,'🚀 انتشار',async()=>{const r=await api('/admin/publish','POST',{});if(r.github&&!r.github.ok)throw Error('گیت‌هاب خطا داد: '+(r.github.error||r.github.status));pending=false;draw();toast('منتشر شد ✅')},'pri');
 btn(tb,'🔄 تازه‌سازی',load);
 btn(tb,'📶 تست همه',async()=>{let i=0;const q=items.slice();await Promise.all(Array.from({length:5},async()=>{while(i<q.length){const[s,st]=q[i++];await ping(s,st)}}))});
-btn(ab,'ذخیره سرورها',async()=>{const lines=ta.value.split(/\r?\n/).map(x=>x.trim()).filter(x=>/^(vless|vmess|trojan|ss|ssr|hysteria2?|hy2|tuic|wireguard|socks5?):\/\/\S|^(C3-|MV2|MVS)/i.test(x));
+btn(ab,'ذخیره سرورها',async()=>{const lines=mvCfg(ta.value);
  if(!lines.length)throw Error('هیچ کانفیگ معتبری در متن نیست');const base=nm.value.trim()||CC[ac.value];let k=0;
  for(const line of lines){k++;await api('/admin/servers','POST',{body:line,type:'config',pub:true,vip:false,name:lines.length>1?base+' '+k:base,...meta(ac.value)})}
  ta.value='';nm.value='';pending=true;await load();toast(k+' سرور ذخیره شد؛ «انتشار» را بزن')},'pri');
