@@ -3708,4 +3708,18 @@ const check=async btn=>{if(busy)return;busy=true;re.classList.add('busy');let la
 re.onclick=()=>check();
 document.addEventListener('click',e=>{const b=e.target.closest('#connect,#svConn button');if(b)setTimeout(()=>check(b),300)});
 })();</script>
+<style>#mvGh{max-height:420px;overflow:auto;margin:8px 0}#mvGh div{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid #8883;font-size:13px}</style>
+<script>(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent==='🔄 بروزرسانی لیست');if(!b)return;const info=b.nextElementSibling;
+const box=document.createElement('div');box.id='mvGh';info.after(box);
+b.onclick=async()=>{b.disabled=true;b.classList.add('mvload');box.textContent='';info.textContent='در حال خواندن فایل گیت‌هاب…';
+try{const r=await fetch('https://raw.githubusercontent.com/mobin-ict/v2ray03/main/public/config.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('فایل گیت‌هاب خوانده نشد ('+r.status+')');
+const list=(await r.json()).servers||[];let on=0,off=0,gone=0,done=0;
+const rows=list.map((s,i)=>{const d=document.createElement('div'),n=document.createElement('span'),st=document.createElement('b');n.textContent=(i+1)+'. '+(s.flag||'')+' '+(s.name||'بدون نام');st.textContent='…';d.append(n,st);box.append(d);return{s,st}});
+const cache={};const one=async({s,st})=>{try{cache[s.id]=cache[s.id]||api('/admin/ping?id='+encodeURIComponent(s.id));const t=(await cache[s.id]).tcp;if(t.ok){on++;st.textContent='🟢 '+t.ms+' ms'}else{off++;st.textContent='🔴 پاسخ نداد'}}
+ catch(e){if(/not found|پیدا نشد/i.test(e.message)){gone++;st.textContent='🗑 در پنل نیست'}else{off++;st.textContent='⚠️ '+e.message}}
+ info.textContent='در گیت‌هاب: '+list.length+' | بررسی‌شده: '+(++done)+' | آنلاین: '+on+' | بی‌پاسخ: '+off+(gone?' | اضافه (حذف‌شده): '+gone:'')};
+let next=0;await Promise.all(Array.from({length:5},async()=>{while(next<rows.length)await one(rows[next++])}));
+if(!list.length)info.textContent='در گیت‌هاب هیچ سروری نیست.'}
+catch(e){info.textContent='خطا: '+e.message}finally{b.disabled=false;b.classList.remove('mvload')}};
+})();</script>
 </body></html>
