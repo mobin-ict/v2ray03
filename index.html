@@ -3544,7 +3544,7 @@ $('adImageFile').onchange=()=>upload('adImageFile','adImage','image');$('adVideo
 <script id="mobin-v3-runtime">
 (()=>{const $=id=>document.getElementById(id),get=()=>{try{return JSON.parse(MBS.getItem('mobin-server')||'{}')}catch{return {}}},api=async p=>{let s=get();if(!s.url||!s.token)throw Error('ابتدا Worker را متصل کن');let r=await mbFetch(s.url.replace(/\/$/,'')+p,{headers:{authorization:'Bearer '+s.token},cache:'no-store'});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(r.status===401?'توکن منقضی یا نامعتبره؛ از بخش اتصال دوباره وصل شو':(d.error||'HTTP '+r.status));return d};
  $('menuToggle').onclick=()=>document.body.classList.toggle('menu-open');$('appSidebar').addEventListener('click',e=>{if(e.target.closest('button[data-n]'))document.body.classList.remove('menu-open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu-open')});
- async function stats(){try{let d=await api('/admin/stats');$('statInstalls').textContent=Number(d.installs||0).toLocaleString('fa-IR');$('statActive').textContent=Number(d.active24h||0).toLocaleString('fa-IR');$('statLive').textContent=Number(d.online5m||0).toLocaleString('fa-IR');$('statImpressions').textContent=Number(d.impressions||0).toLocaleString('fa-IR');$('statsNote').textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR')+' · داده از Worker';}catch(e){$('statsNote').textContent='آمار هنوز به Worker متصل نیست یا نسخه Worker قدیمی است: '+e.message}}
+ async function stats(){try{let d=await api('/admin/stats');$('statInstalls').textContent=typeof d.installs==='number'?d.installs.toLocaleString('fa-IR'):'—';$('statActive').textContent=typeof d.active24h==='number'?d.active24h.toLocaleString('fa-IR'):'—';$('statLive').textContent=typeof d.online5m==='number'?d.online5m.toLocaleString('fa-IR'):'—';$('statImpressions').textContent=typeof d.impressions==='number'?d.impressions.toLocaleString('fa-IR'):'—';$('statsNote').textContent='آخرین دریافت: '+new Date().toLocaleTimeString('fa-IR')+' · داده از Worker';}catch(e){['statInstalls','statActive','statLive','statImpressions'].forEach(id=>{if($(id))$(id).textContent='—'});$('statsNote').textContent='آمار دریافت نشد: '+e.message}}
  async function servers(){try{let d=await api('/admin/servers/status');let arr=d.servers||[];$('serverLiveList').innerHTML=arr.length?arr.map(s=>{let fresh=s.check&&Date.now()-s.check.checkedAt<300000,real=fresh?(s.check.online?'آنلاین طبق گزارش APK':'آفلاین طبق گزارش APK'):'هنوز گزارشی از APK نرسیده';let live=fresh&&s.check.online;return `<div class="server-live-item"><b>${s.flag||'🌐'} ${String(s.countryName||'').replace(/[&<>]/g,'')} · ${String(s.name||'Unnamed').replace(/[&<>]/g,'')}</b><small>${s.published?'منتشرشده برای برنامه':'منتشر نشده / غیرفعال'}</small><div class="live-state ${live?'':'off'}">● ${real}</div></div>`}).join(''):'<p class="note">سروری ثبت نشده است.</p>'}catch(e){$('serverLiveList').textContent='وضعیت سرورها در دسترس نیست: '+e.message}}
  $('statsReload').onclick=stats;$('serverStatusReload').onclick=servers;const oldGo=window.go;document.querySelectorAll('#nav [data-n]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.n==='svlist')servers()}));
 })();
@@ -3592,7 +3592,7 @@ const S=()=>{try{return JSON.parse(MBS.getItem('mobin-server')||'{}')}catch{retu
 async function api(path,method='GET',body){const s=S();if(!s.url||!s.token)throw Error('اول Worker را وصل کن');const f=body instanceof FormData;
  const r=await mbFetch(s.url.replace(/\/$/,'')+path,{method,headers:{authorization:'Bearer '+s.token,...(body&&!f?{'content-type':'application/json'}:{})},body:f?body:body&&JSON.stringify(body)},method==='GET'?3:1);
  const d=r.status===204?{}:await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'خطای '+r.status);return d}
-E('style',document.head,{textContent:'#px{position:fixed;inset:0;z-index:99998;background:#0b1020;color:#eef;overflow:auto;padding:16px;direction:rtl}#px button,#px input,#px select,#px textarea{font:inherit;margin:4px;padding:9px 12px;border-radius:10px;border:1px solid #fff3;background:#1b2442;color:#fff}#px .c{background:#141c36;border-radius:16px;padding:12px;margin:10px auto;max-width:720px}#px details summary{cursor:pointer;padding:8px}#px img.f{width:22px;vertical-align:middle;margin:0 6px}#st{position:relative;width:270px;height:480px;margin:10px auto;background:#000;border-radius:24px;overflow:hidden;touch-action:none}#st>*{position:absolute;cursor:move;user-select:none;margin:0}#pxo{position:fixed;bottom:16px;left:16px;z-index:99997;padding:14px 18px;border-radius:99px;border:0;background:linear-gradient(135deg,#6d5cff,#00c2ff);color:#fff;font:700 14px inherit}'});
+E('style',document.head,{textContent:'#px{position:fixed;inset:0;z-index:99998;background:#0b1020;color:#eef;overflow:auto;padding:16px;direction:rtl}#px button,#px input,#px select,#px textarea{font:inherit;margin:4px;padding:9px 12px;border-radius:10px;border:1px solid #fff3;background:#1b2442;color:#fff}#px .c{background:#141c36;border-radius:16px;padding:12px;margin:10px auto;max-width:720px}#px details summary{cursor:pointer;padding:8px}#px img.f{width:22px;vertical-align:middle;margin:0 6px}#st{position:relative;width:270px;height:480px;margin:10px auto;background:#000;border-radius:24px;overflow:hidden;touch-action:none}#st>*{position:absolute;cursor:move;user-select:none;margin:0}#pxo{position:fixed;bottom:16px;left:16px;z-index:99997;padding:14px 18px;border-radius:99px;border:0;background:linear-gradient(135deg,#6d5cff,#00c2ff);color:#fff;font:700 14px system-ui,sans-serif}'});
 let box,body,msg;const run=f=>async()=>{try{msg.textContent='…';await f();msg.textContent='✓'}catch(e){msg.textContent=e.message}};
 const btn=(p,t,f)=>E('button',p,{textContent:t,onclick:run(f)});
 const card=t=>{const c=E('div',body,{className:'c'});t&&E('h3',c,{textContent:t});return c};
@@ -3802,4 +3802,101 @@ btn(ab,'ذخیره سرورها',async()=>{const lines=mvCfg(ta.value);
 search.oninput=draw;
 document.addEventListener('click',e=>{if(e.target.closest('#nav [data-n="svlist"]'))setTimeout(load,200)});
 })();</script>
+<style>
+#subCodeBox{display:none;gap:10px;margin:12px 0;border:1px dashed #5ce1e6aa;border-radius:18px;padding:14px;background:#0b1525}
+#subCodeBox.show{display:grid}
+#subCodeBox h3{margin:0;font-size:14px}
+#subCodeOut{direction:ltr;text-align:center;font:800 22px/1.5 ui-monospace,monospace;letter-spacing:2px;color:#bdf8fa;background:#00000055;border-radius:13px;padding:10px;word-break:break-all;min-height:48px}
+#subCodeBox .bar{display:flex;gap:8px;flex-wrap:wrap}
+#subCodeBox button{flex:1;padding:10px;border-radius:12px;border:1px solid #5ce1e655;background:#13253a;color:#eef6ff;font:inherit;cursor:pointer}
+#subCodeBox button.pri{background:linear-gradient(110deg,#22c7c9,#7c6cf6);border:0;color:#061019;font-weight:800}
+#subCodeBox input{width:100%;direction:ltr;padding:10px;border-radius:12px;border:1px solid #5ce1e655;background:#0b1525;color:#eef6ff;font:inherit;box-sizing:border-box}
+#subCodeMsg{font-size:12px;color:#93a8c5;text-align:center;min-height:16px}
+</style>
+<script>(()=>{
+const UP='ABCDEFGHIJKLMNOPQRSTUVWXYZ',ALPHA='abcdefghijklmnopqrstuvwxyz0123456789';
+const FORMAT=/^[A-Z][a-z0-9]{3}-[a-z0-9]{4}-[a-z0-9]{4}$/;
+const STORE='mobin-subcodes';
+const load=()=>{try{return JSON.parse(localStorage.getItem(STORE))||[]}catch{return[]}};
+const save=l=>localStorage.setItem(STORE,JSON.stringify(l));
+const rnd=n=>{const out=[UP[Math.floor(Math.random()*26)]];const buf=new Uint8Array(1);while(out.length<n){crypto.getRandomValues(buf);if(buf[0]<252)out.push(ALPHA[buf[0]%36])}return out.join('')};
+const fmt=s=>s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12);
+const mixed=s=>/[a-z]/.test(s)&&/[0-9]/.test(s);
+const validCode=s=>FORMAT.test(s)&&mixed(s.replace(/-/g,''));
+const make=()=>{const reg=load();for(let t=0;t<100;t++){const c=fmt(rnd(12));if(validCode(c)&&!reg.some(x=>x.code===c)){reg.unshift({code:c,created:Date.now()});save(reg);return c}}throw new Error('ساخت کد ناموفق بود، دوباره تلاش کن')};
+
+const box=document.createElement('div');box.id='subCodeBox';
+box.innerHTML='<h3>🔑 کد اشتراک ۱۲ رقمی</h3>'+
+ '<div id="subCodeOut">—</div>'+
+ '<div class="bar"><button type="button" class="pri" id="subCodeGen">🎲 ساخت کد جدید</button><button type="button" id="subCodeCopy">کپی کد</button></div>'+
+ '<input id="subCodeCheck" placeholder="بررسی کد، مثلاً Jsos-ksoe-js84" dir="ltr" maxlength="14">'+
+ '<div class="bar"><button type="button" id="subCodeVerify">بررسی کد</button></div>'+
+ '<div id="subCodeMsg">الگو: حرف بزرگ اول، سپس حروف کوچک و عدد؛ مثل Jsos-ksoe-js84</div>';
+
+const msg=(t,ok)=>{const m=document.getElementById('subCodeMsg');m.textContent=t;m.style.color=ok===undefined?'#93a8c5':ok?'#46e2ad':'#ff6689'};
+const out=document.getElementById('subCodeOut');
+box.querySelector('#subCodeGen').onclick=()=>{try{const c=make();out.textContent=c;msg('کد ساخته و ثبت شد',true)}catch(e){msg(e.message,false)}};
+box.querySelector('#subCodeCopy').onclick=async()=>{const c=out.textContent;if(!validCode(c)){msg('اول یک کد بساز',false);return}try{await navigator.clipboard.writeText(c);msg('کپی شد',true)}catch{msg('کپی نشد؛ دستی کپی کن',false)}};
+box.querySelector('#subCodeVerify').onclick=()=>{const c=box.querySelector('#subCodeCheck').value.trim();
+ if(!validCode(c)){msg('الگوی کد درست نیست',false);return}
+ msg(load().some(x=>x.code===c)?'✓ کد معتبر و ثبت‌شده است':'✗ این کد در فهرست ثبت‌شده نیست',load().some(x=>x.code===c))};
+
+const typeSeg=document.getElementById('type');
+if(typeSeg){typeSeg.after(box);
+ const sync=()=>{const sub=typeSeg.querySelector('.sel')?.dataset.t==='sub';box.classList.toggle('show',sub)};
+ typeSeg.addEventListener('click',()=>setTimeout(sync,0));sync()}
+window.mbSubCode={validCode,make,load};
+})();</script>
+
+<style>
+#notifyView .nf-box{display:grid;gap:10px;padding:14px;border-radius:18px;background:#0b1525;border:1px solid #5ce1e655}
+#notifyView input,#notifyView textarea{width:100%;padding:10px;border-radius:12px;border:1px solid #5ce1e655;background:#0b1525;color:#eef6ff;font:inherit;box-sizing:border-box}
+#notifyView textarea{min-height:90px;resize:vertical}
+#notifyView .prev{border-radius:16px;background:#f2f4f7;color:#111;padding:12px;display:flex;gap:10px;align-items:center}
+#notifyView .prev .ic{width:40px;height:40px;border-radius:12px;background:#1f6feb;flex:none}
+#notifyView .prev b{display:block;font-size:14px}
+#notifyView .prev span{font-size:13px;color:#333;white-space:pre-wrap;word-break:break-word}
+#notifyMsg{font-size:12px;color:#93a8c5;min-height:16px}
+#notifyCount{font-size:12px;color:#93a8c5}
+</style>
+<section data-v="notify" hidden id="notifyView">
+  <div class="nf-box">
+    <b>📣 ارسال اعلان به همه کاربران</b>
+    <p class="note">متن اعلان به همه کاربران اپ فرستاده می‌شود. عنوان و متن را بنویس، پیش‌نمایش را ببین و بعد ارسال کن.</p>
+    <input id="nfTitle" placeholder="عنوان اعلان، مثلاً: فیلترشکن پرسرعت سورن" maxlength="80">
+    <textarea id="nfBody" placeholder="متن اعلان" maxlength="400"></textarea>
+    <div class="prev"><div class="ic"></div><div><b id="nfPvTitle">عنوان</b><span id="nfPvBody">متن اعلان</span></div></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="nfAll" checked style="width:auto"> ارسال به همه کاربران</label>
+    <div id="notifyCount"></div>
+    <button type="button" class="go" id="nfSend">📨 ارسال اعلان</button>
+    <div id="notifyMsg"></div>
+  </div>
+</section>
+<script>(()=>{
+const $=id=>document.getElementById(id);
+const cfg=()=>{try{return JSON.parse(MBS.getItem('mobin-server')||'{}')}catch{return {}}};
+const msg=(t,ok)=>{const m=$('notifyMsg');m.textContent=t;m.style.color=ok===undefined?'#93a8c5':ok?'#46e2ad':'#ff6689'};
+const sync=()=>{$('nfPvTitle').textContent=$('nfTitle').value.trim()||'عنوان';$('nfPvBody').textContent=$('nfBody').value.trim()||'متن اعلان';$('notifyCount').textContent=$('nfTitle').value.length+'/80 | '+$('nfBody').value.length+'/400'};
+$('nfTitle').addEventListener('input',sync);$('nfBody').addEventListener('input',sync);sync();
+// دکمه در منوی کناری
+const nv=$('notifyView'),anchor=document.querySelector('section[data-v="ads"]');if(nv&&anchor)anchor.after(nv);
+const nav=$('nav');
+if(nav){const b=document.createElement('button');b.type='button';b.dataset.n='notify';
+ b.innerHTML='<span class="ni">📣</span><span class="nt">اعلان به کاربران</span><span class="nav-arrow">‹</span>';
+ b.onclick=()=>{document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s.dataset.v!=='notify');document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('sel',x===b));window.scrollTo(0,0)};nav.appendChild(b)}
+// ارسال
+$('nfSend').onclick=async()=>{
+ const title=$('nfTitle').value.trim(),body=$('nfBody').value.trim();
+ if(!title||!body)return msg('عنوان و متن اعلان را پر کن',false);
+ const s=cfg();if(!s.url||!s.token)return msg('ابتدا Worker را متصل کن',false);
+ if(!confirm('این اعلان برای همه کاربران ارسال شود؟'))return;
+ const btn=$('nfSend');btn.disabled=true;msg('در حال ارسال…');
+ try{const r=await fetch(s.url.replace(/\/$/,'')+'/admin/broadcast',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify({title,body,to:'all'}),cache:'no-store'});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'HTTP '+r.status);
+  msg('اعلان ارسال شد'+(d.id?' (شناسه: '+d.id+')':''),true);
+  $('nfTitle').value='';$('nfBody').value='';sync();
+ }catch(e){msg('خطا: '+e.message,false)}finally{btn.disabled=false}
+};
+})();</script>
+
 </body></html>
